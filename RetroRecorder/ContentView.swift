@@ -463,9 +463,6 @@ enum AppCopy: Hashable {
     case recognitionLanguage
     case interfaceTheme
     case interfaceFont
-    case waveformFilter
-    case asciiVideoFilter
-    case asciiVideoFilterSubtitle
     case audioRecordingSettings
     case audioFileFormat
     case audioSampleRate
@@ -589,12 +586,6 @@ extension AppCopy {
             return "界面主题"
         case .interfaceFont:
             return "界面字体"
-        case .waveformFilter:
-            return "波形滤镜"
-        case .asciiVideoFilter:
-            return "ASCII 字符滤镜"
-        case .asciiVideoFilterSubtitle:
-            return "用字符密度显示实时音频画面"
         case .audioRecordingSettings:
             return "音频录制"
         case .audioFileFormat:
@@ -760,12 +751,6 @@ extension AppCopy {
             return "Interface Theme"
         case .interfaceFont:
             return "Interface Font"
-        case .waveformFilter:
-            return "Waveform Filter"
-        case .asciiVideoFilter:
-            return "ASCII Character Filter"
-        case .asciiVideoFilterSubtitle:
-            return "Render live audio visuals through character density"
         case .audioRecordingSettings:
             return "Audio Recording"
         case .audioFileFormat:
@@ -4440,7 +4425,6 @@ private struct SettingsView: View {
     @AppStorage(AppLanguage.storageKey) private var appLanguageRaw = AppLanguage.system.rawValue
     @AppStorage(InterfaceRetroFont.storageKey) private var interfaceFontRaw = InterfaceRetroFont.system.rawValue
     @AppStorage(InterfaceColorTheme.storageKey) private var interfaceColorThemeRaw = InterfaceColorTheme.pocketOlive.rawValue
-    @AppStorage(WaveformVisualFilterSettings.asciiVideoEnabledStorageKey) private var isASCIIFilterEnabled = false
     @ObservedObject var recorder: AudioRecorderViewModel
 
     private var appLanguage: AppLanguage {
@@ -4464,7 +4448,6 @@ private struct SettingsView: View {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 22) {
                                 InterfaceColorThemePickerView(selectedRawValue: $interfaceColorThemeRaw)
-                                WaveformFilterSettingsView(isASCIIFilterEnabled: $isASCIIFilterEnabled)
                                 AppLanguagePickerView(selectedRawValue: $appLanguageRaw)
 
                                 InterfaceRetroFontPickerView(selectedRawValue: $interfaceFontRaw)
@@ -4542,47 +4525,6 @@ private struct SettingsView: View {
         .overlay {
             Rectangle()
                 .stroke(.pixelInk, lineWidth: 2)
-        }
-    }
-}
-
-private struct WaveformFilterSettingsView: View {
-    @Environment(\.appLanguage) private var appLanguage
-
-    @Binding var isASCIIFilterEnabled: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(appLanguage.text(.waveformFilter))
-
-            Toggle(isOn: $isASCIIFilterEnabled) {
-                HStack(spacing: 11) {
-                    Image(systemName: "textformat.alt")
-                        .font(.system(size: 18, weight: .black))
-                        .foregroundStyle(.pixelInk)
-                        .frame(width: 26)
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(appLanguage.text(.asciiVideoFilter))
-                            .retroFont(size: 15, weight: .black, design: .monospaced)
-                            .foregroundStyle(.pixelInk)
-
-                        Text(appLanguage.text(.asciiVideoFilterSubtitle))
-                            .retroFont(size: 11, weight: .semibold, design: .monospaced)
-                            .foregroundStyle(.pixelInk.opacity(0.58))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            .toggleStyle(.switch)
-            .tint(.pixelInk)
-            .padding(12)
-            .background(Color.pixelPanel.opacity(0.5), in: PixelCornerShape(cornerRadius: 6))
-            .overlay {
-                PixelCornerShape(cornerRadius: 6)
-                    .stroke(.pixelInk.opacity(0.24), lineWidth: 1)
-            }
-            .accessibilityHint("Applies to every realtime waveform visualization")
         }
     }
 }

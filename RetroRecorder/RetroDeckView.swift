@@ -1,10 +1,6 @@
 import SwiftUI
 import UIKit
 
-enum WaveformVisualFilterSettings {
-    static let asciiVideoEnabledStorageKey = "waveformASCIIVisualFilterEnabled"
-}
-
 enum CassetteDeckStyle: String, CaseIterable, Identifiable {
     case studioBlack
     case creamRainbow
@@ -215,8 +211,6 @@ enum CassetteDeckStyle: String, CaseIterable, Identifiable {
 struct RealtimeWaveformDeckView: View {
     @Environment(\.appLanguage) private var appLanguage
     @AppStorage(RealtimeWaveformMode.storageKey) private var selectedMode = RealtimeWaveformMode.movingFrequencySpectrum
-    @AppStorage(WaveformVisualFilterSettings.asciiVideoEnabledStorageKey) private var isASCIIFilterEnabled = false
-
     let isRecording: Bool
     let isPaused: Bool
     let elapsed: TimeInterval
@@ -285,24 +279,9 @@ struct RealtimeWaveformDeckView: View {
             }
 
             visualEffectPager
-                .compositingGroup()
-                .mask {
-                    if isASCIIFilterEnabled {
-                        ASCIIVideoWaveformMask(
-                            levels: levels,
-                            frequencyLevels: frequencyLevels,
-                            waveform: shadertoyWaveform,
-                            isActive: isActive
-                        )
-                    } else {
-                        Rectangle()
-                            .fill(.white)
-                    }
-                }
                 .frame(maxWidth: .infinity)
                 .frame(height: visualHeight)
                 .accessibilityLabel("Realtime audio input waveform")
-                .accessibilityValue(isASCIIFilterEnabled ? "ASCII filter on" : "ASCII filter off")
         }
         .padding(5)
         .background(Color.pixelPanel.opacity(0.28))
@@ -410,101 +389,6 @@ struct RealtimeWaveformDeckView: View {
 
     private func isModeAnimating(_ mode: RealtimeWaveformMode) -> Bool {
         isActive && selectedMode == mode
-    }
-}
-
-private struct ASCIIVideoWaveformMask: View {
-    private static let densityCharacters = Array(".:-=+*#%@")
-
-    let levels: [Double]
-    let frequencyLevels: [Double]
-    let waveform: [Double]
-    let isActive: Bool
-
-    var body: some View {
-        Canvas(rendersAsynchronously: true) { context, size in
-            guard size.width > 0, size.height > 0 else {
-                return
-            }
-
-            let fontSize = min(10, max(7, size.width / 52))
-            let cellWidth = fontSize * 0.62
-            let lineHeight = fontSize * 1.16
-            let columnCount = max(1, Int(ceil(size.width / cellWidth)) + 1)
-            let rowCount = max(1, Int(ceil(size.height / lineHeight)) + 1)
-            let grid = asciiGrid(columns: columnCount, rows: rowCount)
-            let text = Text(grid)
-                .font(.system(size: fontSize, weight: .bold, design: .monospaced))
-                .foregroundStyle(.white)
-            context.draw(context.resolve(text), at: .zero, anchor: .topLeading)
-        }
-        .accessibilityHidden(true)
-        .allowsHitTesting(false)
-    }
-
-    // Inspired by ASCII-Video's cell sampling and ordered character-density mapping.
-    private func asciiGrid(columns: Int, rows: Int) -> String {
-        var output = String()
-        output.reserveCapacity((columns + 1) * rows)
-
-        for row in 0..<rows {
-            let rowProgress = Double(row) / Double(max(1, rows - 1))
-
-            for column in 0..<columns {
-                let progress = Double(column) / Double(max(1, columns - 1))
-                let envelope = sample(levels, at: progress)
-                let spectrum = sample(frequencyLevels, at: progress)
-                let wave = sample(waveform, at: progress)
-                let waveCenter = 0.5 - wave * 0.32
-                let waveDistance = abs(rowProgress - waveCenter)
-                let waveProfile = exp(-waveDistance * 13)
-                let barReach = 0.06 + pow(max(envelope, spectrum), 0.58) * 0.44
-                let barProfile = max(0, 1 - abs(rowProgress - 0.5) / barReach)
-                let checker = Double((row * 17 + column * 31) % 11) / 10
-                let activityScale = isActive ? 1.0 : 0.32
-                let density = min(
-                    1,
-                    max(
-                        0,
-                        0.08
-                            + activityScale * (
-                                spectrum * 0.36
-                                    + envelope * 0.22
-                                    + waveProfile * (0.18 + abs(wave) * 0.28)
-                                    + barProfile * 0.22
-                            )
-                            + checker * 0.06
-                    )
-                )
-                let index = min(
-                    Self.densityCharacters.count - 1,
-                    Int((density * Double(Self.densityCharacters.count - 1)).rounded())
-                )
-                output.append(Self.densityCharacters[index])
-            }
-
-            if row < rows - 1 {
-                output.append("\n")
-            }
-        }
-
-        return output
-    }
-
-    private func sample(_ values: [Double], at progress: Double) -> Double {
-        guard values.isEmpty == false else {
-            return 0
-        }
-
-        guard values.count > 1 else {
-            return values[0]
-        }
-
-        let position = min(1, max(0, progress)) * Double(values.count - 1)
-        let lowerIndex = Int(position.rounded(.down))
-        let upperIndex = min(lowerIndex + 1, values.count - 1)
-        let fraction = position - Double(lowerIndex)
-        return values[lowerIndex] + (values[upperIndex] - values[lowerIndex]) * fraction
     }
 }
 
