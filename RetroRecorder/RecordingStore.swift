@@ -22,6 +22,8 @@ struct RecordingMetadata: Codable, Equatable {
     var languageIdentifier: String?
     var transcriptTimingSegments: [TranscriptTimingSegment]? = nil
     var title: String?
+    var folderName: String? = nil
+    var tags: [String]? = nil
     var tagTimes: [TimeInterval]?
     var recordIdentifier: String? = nil
     var modifiedAt: Date? = nil
@@ -200,6 +202,30 @@ enum RecordingStore {
         var metadata = readMetadata(for: recordingURL)
         let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         metadata.title = cleanTitle.isEmpty ? nil : cleanTitle
+        metadata.modifiedAt = Date()
+        try saveMetadata(metadata, for: recordingURL)
+        CloudSyncStore.shared.sync(recordingURL: recordingURL)
+    }
+
+    static func saveFolder(_ folderName: String?, for recordingURL: URL) throws {
+        var metadata = readMetadata(for: recordingURL)
+        let cleanFolder = folderName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        metadata.folderName = cleanFolder.isEmpty ? nil : cleanFolder
+        metadata.modifiedAt = Date()
+        try saveMetadata(metadata, for: recordingURL)
+        CloudSyncStore.shared.sync(recordingURL: recordingURL)
+    }
+
+    static func saveTags(_ tags: [String], for recordingURL: URL) throws {
+        var metadata = readMetadata(for: recordingURL)
+        let normalizedTags: [String] = Array(Set(tags.compactMap { (tag: String) -> String? in
+            let cleanTag = tag.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard cleanTag.isEmpty == false else { return nil }
+            return cleanTag.hasPrefix("#") ? cleanTag : "#\(cleanTag)"
+        })).sorted { (lhs: String, rhs: String) in
+            lhs.localizedCaseInsensitiveCompare(rhs) == .orderedAscending
+        }
+        metadata.tags = normalizedTags.isEmpty ? nil : normalizedTags
         metadata.modifiedAt = Date()
         try saveMetadata(metadata, for: recordingURL)
         CloudSyncStore.shared.sync(recordingURL: recordingURL)

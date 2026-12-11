@@ -14,9 +14,11 @@
 		000000000000000000000205 /* AudioSessionInputManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000105 /* AudioSessionInputManager.swift */; };
 		000000000000000000000206 /* RecordingItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000106 /* RecordingItem.swift */; };
 		000000000000000000000207 /* RecordingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000107 /* RecordingStore.swift */; };
-		000000000000000000000210 /* CloudSyncStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000130 /* CloudSyncStore.swift */; };
 		000000000000000000000208 /* SpeechTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000108 /* SpeechTranscriber.swift */; };
 		000000000000000000000209 /* AudioRecorderViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000109 /* AudioRecorderViewModel.swift */; };
+		000000000000000000000210 /* CloudSyncStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000130 /* CloudSyncStore.swift */; };
+		000000000000000000000212 /* MediaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000115 /* MediaWidget.swift */; };
+		000000000000000000000214 /* MediaWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000114 /* MediaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		000000000000000000000217 /* RecordingPlaybackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000122 /* RecordingPlaybackView.swift */; };
 		000000000000000000000218 /* RecordingLiveActivitySupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000123 /* RecordingLiveActivitySupport.swift */; };
 		000000000000000000000219 /* RecordingLiveActivitySupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000123 /* RecordingLiveActivitySupport.swift */; };
@@ -24,10 +26,9 @@
 		000000000000000000000221 /* RecordingShortcutIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000124 /* RecordingShortcutIntent.swift */; };
 		000000000000000000000222 /* RetroRecorderShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000125 /* RetroRecorderShortcuts.swift */; };
 		000000000000000000000223 /* SilenceRemovalProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000126 /* SilenceRemovalProcessor.swift */; };
+		000000000000000000000227 /* WatchSessionReceiver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000131 /* WatchSessionReceiver.swift */; };
 		000000000000000000000225 /* ShadertoyMetalEffectsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000128 /* ShadertoyMetalEffectsView.swift */; };
 		000000000000000000000226 /* ShadertoyMetalEffects.metal in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000129 /* ShadertoyMetalEffects.metal */; };
-		000000000000000000000212 /* MediaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000115 /* MediaWidget.swift */; };
-		000000000000000000000214 /* MediaWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000114 /* MediaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		000000000000000000000301 /* RNNoiseBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000401 /* RNNoiseBridge.c */; };
 		000000000000000000000302 /* denoise.c in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000403 /* denoise.c */; };
 		000000000000000000000303 /* rnn.c in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000404 /* rnn.c */; };
@@ -61,7 +62,15 @@
 		000000000000000000000937 /* NotoKufiArabic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000927 /* NotoKufiArabic.ttf */; };
 		000000000000000000000938 /* RussoOne-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000928 /* RussoOne-Regular.ttf */; };
 		000000000000000000000939 /* Jura.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000929 /* Jura.ttf */; };
+		000000000000000000000940 /* BitcountSingle.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000930 /* BitcountSingle.ttf */; };
+		00000000000000000000094A /* Doto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000093A /* Doto.ttf */; };
+		00000000000000000000094B /* Sixtyfour.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000093B /* Sixtyfour.ttf */; };
 		B5D2D516C990E03AAE794451 /* Pods_RetroRecorder.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B30EBBA20EE02534DA179B17 /* Pods_RetroRecorder.framework */; };
+		000000000000000000000247 /* RetroRecorderWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000242 /* RetroRecorderWatchApp.swift */; };
+		000000000000000000000248 /* WatchRecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000243 /* WatchRecorderView.swift */; };
+		000000000000000000000249 /* WatchRecorderModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000244 /* WatchRecorderModel.swift */; };
+		00000000000000000000024A /* Watch Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000245 /* Watch Assets.xcassets */; };
+		000000000000000000000251 /* RetroRecorderWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 000000000000000000000241 /* RetroRecorderWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -72,9 +81,27 @@
 			remoteGlobalIDString = 000000000000000000000024;
 			remoteInfo = MediaWidget;
 		};
+		000000000000000000000252 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00000000000000000000024E;
+			remoteInfo = RetroRecorderWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		000000000000000000000023 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				000000000000000000000214 /* MediaWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		000000000000000000000030 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -85,21 +112,22 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		000000000000000000000023 /* Embed App Extensions */ = {
+		000000000000000000000250 /* Embed Watch Content */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
 			files = (
-				000000000000000000000214 /* MediaWidget.appex in Embed App Extensions */,
+				000000000000000000000251 /* RetroRecorderWatch.app in Embed Watch Content */,
 			);
-			name = "Embed App Extensions";
+			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		000000000000000000000003 /* RetroRecorder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RetroRecorder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000241 /* RetroRecorderWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RetroRecorderWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000101 /* RetroRecorderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetroRecorderApp.swift; sourceTree = "<group>"; };
 		000000000000000000000102 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		000000000000000000000103 /* RetroDeckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetroDeckView.swift; sourceTree = "<group>"; };
@@ -109,8 +137,17 @@
 		000000000000000000000107 /* RecordingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingStore.swift; sourceTree = "<group>"; };
 		000000000000000000000108 /* SpeechTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechTranscriber.swift; sourceTree = "<group>"; };
 		000000000000000000000109 /* AudioRecorderViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRecorderViewModel.swift; sourceTree = "<group>"; };
-		000000000000000000000130 /* CloudSyncStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncStore.swift; sourceTree = "<group>"; };
 		000000000000000000000110 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		000000000000000000000242 /* RetroRecorderWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetroRecorderWatchApp.swift; sourceTree = "<group>"; };
+		000000000000000000000243 /* WatchRecorderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRecorderView.swift; sourceTree = "<group>"; };
+		000000000000000000000244 /* WatchRecorderModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRecorderModel.swift; sourceTree = "<group>"; };
+		000000000000000000000245 /* Watch Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		000000000000000000000246 /* Watch Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		000000000000000000000113 /* RetroRecorder.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RetroRecorder.entitlements; sourceTree = "<group>"; };
+		000000000000000000000114 /* MediaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MediaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000115 /* MediaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaWidget.swift; sourceTree = "<group>"; };
+		000000000000000000000116 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		000000000000000000000117 /* MediaWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MediaWidget.entitlements; sourceTree = "<group>"; };
 		000000000000000000000122 /* RecordingPlaybackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingPlaybackView.swift; sourceTree = "<group>"; };
 		000000000000000000000123 /* RecordingLiveActivitySupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingLiveActivitySupport.swift; sourceTree = "<group>"; };
 		000000000000000000000124 /* RecordingShortcutIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingShortcutIntent.swift; sourceTree = "<group>"; };
@@ -118,11 +155,8 @@
 		000000000000000000000126 /* SilenceRemovalProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilenceRemovalProcessor.swift; sourceTree = "<group>"; };
 		000000000000000000000128 /* ShadertoyMetalEffectsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShadertoyMetalEffectsView.swift; sourceTree = "<group>"; };
 		000000000000000000000129 /* ShadertoyMetalEffects.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = ShadertoyMetalEffects.metal; sourceTree = "<group>"; };
-		000000000000000000000113 /* RetroRecorder.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RetroRecorder.entitlements; sourceTree = "<group>"; };
-		000000000000000000000114 /* MediaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MediaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		000000000000000000000115 /* MediaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaWidget.swift; sourceTree = "<group>"; };
-		000000000000000000000116 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		000000000000000000000117 /* MediaWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MediaWidget.entitlements; sourceTree = "<group>"; };
+		000000000000000000000130 /* CloudSyncStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncStore.swift; sourceTree = "<group>"; };
+		000000000000000000000131 /* WatchSessionReceiver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionReceiver.swift; sourceTree = "<group>"; };
 		000000000000000000000400 /* RNNoiseBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RNNoiseBridge.h; sourceTree = "<group>"; };
 		000000000000000000000401 /* RNNoiseBridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RNNoiseBridge.c; sourceTree = "<group>"; };
 		000000000000000000000402 /* rnnoise.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = rnnoise.h; sourceTree = "<group>"; };
@@ -159,16 +193,19 @@
 		000000000000000000000927 /* NotoKufiArabic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NotoKufiArabic.ttf; sourceTree = "<group>"; };
 		000000000000000000000928 /* RussoOne-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "RussoOne-Regular.ttf"; sourceTree = "<group>"; };
 		000000000000000000000929 /* Jura.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Jura.ttf; sourceTree = "<group>"; };
-		000000000000000000001001 /* InfoPlist.strings (English) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		000000000000000000001002 /* InfoPlist.strings (Simplified Chinese) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		000000000000000000001003 /* InfoPlist.strings (Traditional Chinese) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		000000000000000000001004 /* InfoPlist.strings (Spanish) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		000000000000000000001005 /* InfoPlist.strings (Arabic) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		000000000000000000001006 /* InfoPlist.strings (Portuguese) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		000000000000000000001007 /* InfoPlist.strings (Russian) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		000000000000000000001008 /* InfoPlist.strings (Japanese) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		000000000000000000001009 /* InfoPlist.strings (German) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		000000000000000000001010 /* InfoPlist.strings (French) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		000000000000000000000930 /* BitcountSingle.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = BitcountSingle.ttf; sourceTree = "<group>"; };
+		00000000000000000000093A /* Doto.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Doto.ttf; sourceTree = "<group>"; };
+		00000000000000000000093B /* Sixtyfour.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Sixtyfour.ttf; sourceTree = "<group>"; };
+		000000000000000000001001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		000000000000000000001002 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		000000000000000000001003 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		000000000000000000001004 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		000000000000000000001005 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		000000000000000000001006 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		000000000000000000001007 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		000000000000000000001008 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		000000000000000000001009 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		000000000000000000001010 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		47F92EFC3B37A32456A66A4B /* Pods-RetroRecorder.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RetroRecorder.release.xcconfig"; path = "Target Support Files/Pods-RetroRecorder/Pods-RetroRecorder.release.xcconfig"; sourceTree = "<group>"; };
 		B30EBBA20EE02534DA179B17 /* Pods_RetroRecorder.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RetroRecorder.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		EF6870DEAD559160780B0892 /* Pods-RetroRecorder.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RetroRecorder.debug.xcconfig"; path = "Target Support Files/Pods-RetroRecorder/Pods-RetroRecorder.debug.xcconfig"; sourceTree = "<group>"; };
@@ -190,6 +227,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		00000000000000000000024B /* Watch Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -197,6 +241,7 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000005 /* RetroRecorder */,
+					000000000000000000000240 /* RetroRecorderWatch */,
 				000000000000000000000430 /* RNNoise */,
 				000000000000000000000503 /* DTLN */,
 				000000000000000000000700 /* DeepFilterNet */,
@@ -225,6 +270,7 @@
 				000000000000000000000106 /* RecordingItem.swift */,
 				000000000000000000000107 /* RecordingStore.swift */,
 				000000000000000000000130 /* CloudSyncStore.swift */,
+				000000000000000000000131 /* WatchSessionReceiver.swift */,
 				000000000000000000000108 /* SpeechTranscriber.swift */,
 				000000000000000000000109 /* AudioRecorderViewModel.swift */,
 				000000000000000000000906 /* Assets.xcassets */,
@@ -241,6 +287,7 @@
 			children = (
 				000000000000000000000003 /* RetroRecorder.app */,
 				000000000000000000000114 /* MediaWidget.appex */,
+				000000000000000000000241 /* RetroRecorderWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -262,6 +309,18 @@
 				000000000000000000000117 /* MediaWidget.entitlements */,
 			);
 			path = MediaWidget;
+			sourceTree = "<group>";
+		};
+		000000000000000000000240 /* RetroRecorderWatch */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000242 /* RetroRecorderWatchApp.swift */,
+				000000000000000000000243 /* WatchRecorderView.swift */,
+				000000000000000000000244 /* WatchRecorderModel.swift */,
+				000000000000000000000245 /* Watch Assets.xcassets */,
+				000000000000000000000246 /* Watch Info.plist */,
+			);
+			path = RetroRecorderWatch/RetroRecorderWatch;
 			sourceTree = "<group>";
 		};
 		000000000000000000000430 /* RNNoise */ = {
@@ -338,6 +397,9 @@
 				000000000000000000000927 /* NotoKufiArabic.ttf */,
 				000000000000000000000928 /* RussoOne-Regular.ttf */,
 				000000000000000000000929 /* Jura.ttf */,
+				000000000000000000000930 /* BitcountSingle.ttf */,
+				00000000000000000000093A /* Doto.ttf */,
+				00000000000000000000093B /* Sixtyfour.ttf */,
 			);
 			path = Fonts;
 			sourceTree = "<group>";
@@ -356,7 +418,6 @@
 				EF6870DEAD559160780B0892 /* Pods-RetroRecorder.debug.xcconfig */,
 				47F92EFC3B37A32456A66A4B /* Pods-RetroRecorder.release.xcconfig */,
 			);
-			name = Pods;
 			path = Pods;
 			sourceTree = "<group>";
 		};
@@ -372,12 +433,14 @@
 				000000000000000000000008 /* Frameworks */,
 				000000000000000000000009 /* Resources */,
 				000000000000000000000030 /* Embed Frameworks */,
-				000000000000000000000023 /* Embed App Extensions */,
+				000000000000000000000023 /* Embed Foundation Extensions */,
+				000000000000000000000250 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				000000000000000000000028 /* PBXTargetDependency */,
+				000000000000000000000253 /* RetroRecorderWatch dependency */,
 			);
 			name = RetroRecorder;
 			productName = RetroRecorder;
@@ -401,6 +464,23 @@
 			productReference = 000000000000000000000114 /* MediaWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		00000000000000000000024E /* RetroRecorderWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00000000000000000000024F /* Build configuration list for PBXNativeTarget "RetroRecorderWatch" */;
+			buildPhases = (
+				00000000000000000000024D /* Watch Sources */,
+				00000000000000000000024B /* Watch Frameworks */,
+				00000000000000000000024C /* Watch Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RetroRecorderWatch;
+			productName = RetroRecorderWatch;
+			productReference = 000000000000000000000241 /* RetroRecorderWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -409,7 +489,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2660;
-				LastUpgradeCheck = 2660;
+				LastUpgradeCheck = 2710;
 				TargetAttributes = {
 					000000000000000000000002 = {
 						CreatedOnToolsVersion = 26.6;
@@ -421,6 +501,9 @@
 					};
 					000000000000000000000024 = {
 						CreatedOnToolsVersion = 26.6;
+					};
+					00000000000000000000024E = {
+						CreatedOnToolsVersion = 27.1;
 					};
 				};
 			};
@@ -450,6 +533,7 @@
 			targets = (
 				000000000000000000000002 /* RetroRecorder */,
 				000000000000000000000024 /* MediaWidget */,
+				00000000000000000000024E /* RetroRecorderWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -481,6 +565,9 @@
 				000000000000000000000937 /* NotoKufiArabic.ttf in Resources */,
 				000000000000000000000938 /* RussoOne-Regular.ttf in Resources */,
 				000000000000000000000939 /* Jura.ttf in Resources */,
+				000000000000000000000940 /* BitcountSingle.ttf in Resources */,
+				00000000000000000000094A /* Doto.ttf in Resources */,
+				00000000000000000000094B /* Sixtyfour.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -488,6 +575,14 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000024C /* Watch Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000024A /* Watch Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -536,6 +631,7 @@
 				000000000000000000000210 /* CloudSyncStore.swift in Sources */,
 				000000000000000000000217 /* RecordingPlaybackView.swift in Sources */,
 				000000000000000000000223 /* SilenceRemovalProcessor.swift in Sources */,
+				000000000000000000000227 /* WatchSessionReceiver.swift in Sources */,
 				000000000000000000000225 /* ShadertoyMetalEffectsView.swift in Sources */,
 				000000000000000000000226 /* ShadertoyMetalEffects.metal in Sources */,
 				000000000000000000000208 /* SpeechTranscriber.swift in Sources */,
@@ -564,27 +660,17 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXSourcesBuildPhase section */
-
-/* Begin PBXVariantGroup section */
-		000000000000000000001100 /* InfoPlist.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				000000000000000000001001 /* InfoPlist.strings (English) */,
-				000000000000000000001002 /* InfoPlist.strings (Simplified Chinese) */,
-				000000000000000000001003 /* InfoPlist.strings (Traditional Chinese) */,
-				000000000000000000001004 /* InfoPlist.strings (Spanish) */,
-				000000000000000000001005 /* InfoPlist.strings (Arabic) */,
-				000000000000000000001006 /* InfoPlist.strings (Portuguese) */,
-				000000000000000000001007 /* InfoPlist.strings (Russian) */,
-				000000000000000000001008 /* InfoPlist.strings (Japanese) */,
-				000000000000000000001009 /* InfoPlist.strings (German) */,
-				000000000000000000001010 /* InfoPlist.strings (French) */,
+		00000000000000000000024D /* Watch Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000247 /* RetroRecorderWatchApp.swift in Sources */,
+				000000000000000000000248 /* WatchRecorderView.swift in Sources */,
+				000000000000000000000249 /* WatchRecorderModel.swift in Sources */,
 			);
-			name = InfoPlist.strings;
-			sourceTree = "<group>";
+			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXVariantGroup section */
+/* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
 		000000000000000000000028 /* PBXTargetDependency */ = {
@@ -592,13 +678,39 @@
 			target = 000000000000000000000024 /* MediaWidget */;
 			targetProxy = 000000000000000000000029 /* PBXContainerItemProxy */;
 		};
+		000000000000000000000253 /* RetroRecorderWatch dependency */ = {
+			isa = PBXTargetDependency;
+			target = 00000000000000000000024E /* RetroRecorderWatch */;
+			targetProxy = 000000000000000000000252 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		000000000000000000001100 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				000000000000000000001001 /* en */,
+				000000000000000000001002 /* zh-Hans */,
+				000000000000000000001003 /* zh-Hant */,
+				000000000000000000001004 /* es */,
+				000000000000000000001005 /* ar */,
+				000000000000000000001006 /* pt */,
+				000000000000000000001007 /* ru */,
+				000000000000000000001008 /* ja */,
+				000000000000000000001009 /* de */,
+				000000000000000000001010 /* fr */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		000000000000000000000012 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -629,8 +741,10 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 374GR4R36B;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -650,6 +764,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -659,6 +774,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -689,8 +805,10 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 374GR4R36B;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -703,6 +821,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
@@ -714,11 +833,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLOUDKIT_CONTAINER_ENVIRONMENT = Development;
 				CODE_SIGN_ENTITLEMENTS = RetroRecorder/RetroRecorder.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CLOUDKIT_CONTAINER_ENVIRONMENT = Development;
-				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = 374GR4R36B;
+				CURRENT_PROJECT_VERSION = 12;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
@@ -732,7 +850,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lutan.RetroRecorder;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RETRORECORDER_CLOUDKIT_ENABLED = YES;
@@ -751,11 +869,10 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLOUDKIT_CONTAINER_ENVIRONMENT = Production;
 				CODE_SIGN_ENTITLEMENTS = RetroRecorder/RetroRecorder.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CLOUDKIT_CONTAINER_ENVIRONMENT = Production;
-				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = 374GR4R36B;
+				CURRENT_PROJECT_VERSION = 12;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
@@ -769,7 +886,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lutan.RetroRecorder;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RETRORECORDER_CLOUDKIT_ENABLED = YES;
@@ -788,8 +905,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = MediaWidget/MediaWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = 374GR4R36B;
+				CURRENT_PROJECT_VERSION = 12;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MediaWidget/Info.plist;
@@ -799,7 +915,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lutan.RetroRecorder.MediaWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -817,8 +933,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = MediaWidget/MediaWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
-				DEVELOPMENT_TEAM = 374GR4R36B;
+				CURRENT_PROJECT_VERSION = 12;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MediaWidget/Info.plist;
@@ -828,7 +943,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lutan.RetroRecorder.MediaWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -837,6 +952,52 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		000000000000000000000254 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12;
+				DEVELOPMENT_TEAM = 374GR4R36B;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RetroRecorderWatch/RetroRecorderWatch/Info.plist;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lutan.RetroRecorder.watchkitapp;
+				PRODUCT_NAME = RetroRecorderWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = watchos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		000000000000000000000255 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12;
+				DEVELOPMENT_TEAM = 374GR4R36B;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RetroRecorderWatch/RetroRecorderWatch/Info.plist;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lutan.RetroRecorder.watchkitapp;
+				PRODUCT_NAME = RetroRecorderWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = watchos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Release;
 		};
@@ -870,8 +1031,16 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		00000000000000000000024F /* Build configuration list for PBXNativeTarget "RetroRecorderWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000254 /* Debug */,
+				000000000000000000000255 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
-
 	};
 	rootObject = 000000000000000000000001 /* Project object */;
 }

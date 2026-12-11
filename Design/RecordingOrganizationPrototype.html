@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Retro Recorder - Organization Prototype</title>
+  <style>
+    :root {
+      --paper: #e9e5c9;
+      --paper-2: #d8d5b8;
+      --ink: #1c211a;
+      --muted: #656a50;
+      --line: #4c5535;
+      --olive: #9db66b;
+      --olive-2: #c4d889;
+      --red: #e73c37;
+      --blue: #3978e8;
+      --shadow: rgba(28, 33, 26, .18);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #1f241d; }
+    body {
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font-family: "Courier New", ui-monospace, monospace;
+      letter-spacing: .02em;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .phone {
+      width: min(100vw, 430px);
+      min-height: min(100vh, 900px);
+      background: var(--paper);
+      position: relative;
+      overflow: hidden;
+      border: 3px solid var(--ink);
+      box-shadow: 0 22px 60px rgba(0,0,0,.38);
+    }
+    .screen {
+      min-height: min(100vh, 894px);
+      padding: 22px 18px 92px;
+      background:
+        linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px),
+        var(--paper);
+      background-size: 100% 5px;
+    }
+    .topbar { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .eyebrow { color: var(--muted); font-size: 11px; font-weight: 800; }
+    h1 { margin: 3px 0 0; font-size: 28px; line-height: 1; letter-spacing: .03em; }
+    .count { color: var(--muted); font-size: 12px; margin-top: 7px; }
+    .icon-btn, .primary-btn, .ghost-btn, .danger-btn {
+      border: 2px solid var(--ink);
+      background: var(--paper-2);
+      min-height: 38px;
+      padding: 7px 11px;
+      font-weight: 900;
+      box-shadow: 3px 3px 0 var(--shadow);
+    }
+    .icon-btn { min-width: 42px; padding: 6px; font-size: 20px; }
+    .icon-btn:active, .primary-btn:active, .ghost-btn:active, .danger-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--shadow); }
+    .search {
+      display: flex; align-items: center; gap: 8px; margin-top: 19px;
+      border: 2px solid var(--ink); padding: 7px 10px; background: #f4f0d9;
+    }
+    .search span { font-size: 19px; }
+    .search input { width: 100%; border: 0; outline: 0; background: transparent; font-size: 14px; font-weight: 700; }
+    .scope { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 15px 0 14px; }
+    .scope button { border: 0; border-bottom: 2px solid var(--line); background: transparent; padding: 9px 4px 8px; font-size: 12px; font-weight: 900; }
+    .scope button.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 9px; }
+    .section-head h2 { margin: 0; font-size: 16px; }
+    .section-tools { display: flex; gap: 6px; }
+    .tiny { min-height: 30px; padding: 4px 8px; font-size: 11px; box-shadow: none; }
+    .record-list { display: grid; gap: 9px; }
+    .record {
+      border: 2px solid var(--line); background: rgba(244,240,217,.72); box-shadow: 4px 4px 0 var(--shadow);
+    }
+    .record-main { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 9px; padding: 11px 10px; }
+    .play { border: 2px solid var(--ink); width: 32px; height: 32px; background: var(--olive); font-size: 14px; font-weight: 900; }
+    .record-title { font-size: 14px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .record-meta { display: flex; gap: 8px; color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .record-right { text-align: right; display: grid; gap: 5px; justify-items: end; }
+    .duration { font-size: 12px; font-weight: 900; }
+    .chevron { font-size: 15px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip { border: 1px solid var(--line); background: var(--olive-2); padding: 3px 6px; font-size: 10px; font-weight: 900; }
+    .folder-chip { background: var(--paper-2); }
+    .record-tags { display: none; padding: 0 10px 10px 53px; }
+    .record.open .record-tags { display: grid; gap: 9px; }
+    .record.open .chevron { transform: rotate(90deg); }
+    .record-actions { display: flex; justify-content: space-between; gap: 6px; }
+    .record-actions button { flex: 1; min-height: 31px; border: 1px solid var(--ink); background: transparent; font-size: 10px; font-weight: 900; }
+    .folder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .folder-card { min-height: 108px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; border: 2px solid var(--line); padding: 11px; background: rgba(244,240,217,.72); box-shadow: 4px 4px 0 var(--shadow); }
+    .folder-card:first-child { grid-column: 1 / -1; min-height: 70px; flex-direction: row; align-items: center; }
+    .folder-icon { font-size: 25px; }
+    .folder-name { display: block; font-weight: 900; font-size: 13px; }
+    .folder-count { display: block; color: var(--muted); font-size: 10px; margin-top: 5px; }
+    .folder-arrow { margin-left: auto; font-size: 18px; }
+    .tag-cloud { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 9px; padding: 3px 0; }
+    .tag-tile { border: 2px solid var(--line); background: rgba(244,240,217,.72); padding: 10px 11px; box-shadow: 3px 3px 0 var(--shadow); }
+    .tag-tile .tag-label { display: block; font-size: 13px; font-weight: 900; }
+    .tag-tile .tag-count { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .empty { border: 2px dashed var(--line); padding: 28px 15px; text-align: center; color: var(--muted); font-weight: 900; }
+    .bottom-nav { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 10px 14px 15px; background: var(--paper); border-top: 2px solid var(--ink); }
+    .bottom-nav button { border: 0; background: transparent; font-size: 10px; font-weight: 900; padding: 5px; }
+    .bottom-nav button.active { background: var(--ink); color: var(--paper); }
+    .batch-bar { position: absolute; left: 10px; right: 10px; bottom: 74px; display: none; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 9px; background: var(--ink); color: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--shadow); }
+    .batch-bar.visible { display: grid; }
+    .batch-bar button { border: 1px solid var(--paper); background: transparent; color: var(--paper); padding: 7px 9px; font-weight: 900; font-size: 11px; }
+    .backdrop { position: fixed; inset: 0; display: none; align-items: end; justify-content: center; background: rgba(10,13,9,.64); z-index: 5; }
+    .backdrop.show { display: flex; }
+    .sheet { width: min(100vw, 430px); background: var(--paper); border: 3px solid var(--ink); padding: 18px; box-shadow: 0 -8px 0 rgba(0,0,0,.12); }
+    .sheet h3 { margin: 0 0 14px; font-size: 18px; }
+    .sheet input, .sheet select { width: 100%; border: 2px solid var(--ink); background: #f4f0d9; padding: 10px; outline: 0; margin-bottom: 12px; }
+    .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .primary-btn { background: var(--olive); }
+    .danger-btn { background: var(--red); color: #fff5d9; }
+    .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%) translateY(10px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--paper); border: 2px solid var(--paper); padding: 9px 12px; font-size: 11px; font-weight: 900; z-index: 8; transition: .18s ease; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (min-width: 600px) { .phone { border-radius: 26px; } }
+  </style>
+</head>
+<body>
+  <main class="phone" aria-label="Retro Recorder organization prototype">
+    <section class="screen">
+      <header class="topbar">
+        <div><div class="eyebrow">RETRO RECORDER / LIBRARY</div><h1>HISTORY</h1><div class="count" id="resultCount">12 recordings</div></div>
+        <button class="icon-btn" id="newFolder" aria-label="Create folder">＋</button>
+      </header>
+      <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search title, text, #tag..." autocomplete="off"></label>
+      <nav class="scope" aria-label="Library scope">
+        <button class="active" data-view="recordings">RECORDINGS</button>
+        <button data-view="folders">FOLDERS</button>
+        <button data-view="tags"># TAGS</button>
+      </nav>
+      <div id="content"></div>
+    </section>
+    <div class="batch-bar" id="batchBar"><strong id="selectedCount">0 selected</strong><button id="shareSelected">↗ SHARE</button><button id="deleteSelected">⌫ DELETE</button></div>
+    <nav class="bottom-nav"><button>● RECORD</button><button class="active">▤ HISTORY</button><button>⚙ SETTINGS</button></nav>
+  </main>
+
+  <div class="backdrop" id="sheetBackdrop"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h3 id="sheetTitle">Add tag</h3><div id="sheetBody"></div><div class="sheet-actions"><button class="ghost-btn" id="cancelSheet">CANCEL</button><button class="primary-btn" id="confirmSheet">DONE</button></div></section></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const recordings = [
+      { id: 1, title: "Chuangke Road-20261022-152203", date: "10/22/26 · 15:22", duration: "00:32", folder: "Ideas", tags: ["#idea", "#street"], text: "Open task, an open source designer task light..." },
+      { id: 2, title: "Morning notes", date: "10/22/26 · 09:10", duration: "04:18", folder: "Journal", tags: ["#daily", "#voice"], text: "Today I want to finish the prototype..." },
+      { id: 3, title: "Interview - Alex", date: "10/21/26 · 18:42", duration: "21:06", folder: "Interviews", tags: ["#work", "#people"], text: "The most important part of the process..." },
+      { id: 4, title: "Train platform", date: "10/20/26 · 07:55", duration: "01:45", folder: "Field notes", tags: ["#field", "#sound"], text: "Platform announcement and ambient sound..." },
+      { id: 5, title: "Product ideas", date: "10/18/26 · 22:31", duration: "08:02", folder: "Ideas", tags: ["#idea", "#work"], text: "A folder and tag system should feel immediate..." }
+    ];
+    const folders = [
+      { name: "All recordings", count: 12, icon: "▤" }, { name: "Ideas", count: 8, icon: "▰" }, { name: "Journal", count: 14, icon: "▰" }, { name: "Interviews", count: 5, icon: "▰" }, { name: "Field notes", count: 9, icon: "▰" }
+    ];
+    let activeView = "recordings", activeFolder = null, activeTag = null, selected = new Set(), editingId = null;
+    const content = document.getElementById("content"), query = document.getElementById("searchInput"), count = document.getElementById("resultCount");
+    const toast = message => { const el = document.getElementById("toast"); el.textContent = message; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 1500); };
+    const openSheet = (title, body, handler) => { document.getElementById("sheetTitle").textContent = title; document.getElementById("sheetBody").innerHTML = body; document.getElementById("sheetBackdrop").classList.add("show"); document.getElementById("confirmSheet").onclick = () => { handler(); closeSheet(); }; };
+    const closeSheet = () => document.getElementById("sheetBackdrop").classList.remove("show");
+    document.getElementById("cancelSheet").onclick = closeSheet;
+    document.getElementById("sheetBackdrop").addEventListener("click", e => { if (e.target.id === "sheetBackdrop") closeSheet(); });
+
+    function visibleRecordings() {
+      const q = query.value.trim().toLowerCase();
+      return recordings.filter(r => (!activeFolder || r.folder === activeFolder) && (!activeTag || r.tags.includes(activeTag)) && (!q || [r.title, r.folder, r.text, ...r.tags].join(" ").toLowerCase().includes(q)));
+    }
+    function render() {
+      document.querySelectorAll(".scope button").forEach(b => b.classList.toggle("active", b.dataset.view === activeView));
+      if (activeView === "recordings") renderRecordings();
+      if (activeView === "folders") renderFolders();
+      if (activeView === "tags") renderTags();
+      document.getElementById("selectedCount").textContent = `${selected.size} selected`;
+      document.getElementById("batchBar").classList.toggle("visible", selected.size > 0);
+    }
+    function renderRecordings() {
+      const rows = visibleRecordings(); count.textContent = `${rows.length} recordings`;
+      content.innerHTML = `<div class="section-head"><h2>${activeFolder || activeTag || "ALL RECORDINGS"}</h2><div class="section-tools"><button class="ghost-btn tiny" id="filterBtn">FILTER</button><button class="ghost-btn tiny" id="selectBtn">${selected.size ? "DONE" : "SELECT"}</button></div></div><div class="record-list">${rows.length ? rows.map(recordTemplate).join("") : '<div class="empty">NO MATCHING RECORDINGS</div>'}</div>`;
+      document.getElementById("filterBtn").onclick = openFilter;
+      document.getElementById("selectBtn").onclick = () => { if (!selected.size) selected.add(rows[0]?.id || 0); else selected.clear(); render(); };
+      document.querySelectorAll(".record-main").forEach(el => el.onclick = () => el.closest(".record").classList.toggle("open"));
+      document.querySelectorAll(".play").forEach(el => el.onclick = e => { e.stopPropagation(); toast("PLAYBACK STARTED"); });
+      document.querySelectorAll(".record-actions [data-action='tag']").forEach(el => el.onclick = e => { e.stopPropagation(); editingId = Number(el.dataset.id); openTagSheet(); });
+      document.querySelectorAll(".record-actions [data-action='folder']").forEach(el => el.onclick = e => { e.stopPropagation(); editingId = Number(el.dataset.id); openFolderSheet(); });
+    }
+    function recordTemplate(r) { return `<article class="record ${selected.has(r.id) ? "open" : ""}" data-id="${r.id}"><div class="record-main"><button class="play" aria-label="Play ${r.title}">▶</button><div><div class="record-title">${r.title}</div><div class="record-meta"><span>${r.date}</span><span>${r.folder}</span></div></div><div class="record-right"><span class="duration">${r.duration}</span><span class="chevron">›</span></div></div><div class="record-tags"><div class="chips">${r.tags.map(t => `<span class="chip">${t}</span>`).join("")}<span class="chip folder-chip">▰ ${r.folder}</span></div><div class="record-actions"><button data-action="tag" data-id="${r.id}">＋ TAG</button><button data-action="folder" data-id="${r.id}">▰ MOVE</button><button onclick="toggleSelection(${r.id})">${selected.has(r.id) ? "✓ SELECTED" : "□ SELECT"}</button></div></div></article>`; }
+    function toggleSelection(id) { selected.has(id) ? selected.delete(id) : selected.add(id); render(); }
+    function renderFolders() { count.textContent = `${folders.length} folders`; content.innerHTML = `<div class="section-head"><h2>FOLDERS</h2><button class="ghost-btn tiny" id="sortFolders">SORT A-Z</button></div><div class="folder-grid">${folders.map(f => `<button class="folder-card" data-folder="${f.name}"><span class="folder-icon">${f.icon}</span><span><span class="folder-name">${f.name}</span><span class="folder-count">${f.count} recordings</span></span><span class="folder-arrow">›</span></button>`).join("")}</div>`; document.querySelectorAll(".folder-card").forEach(el => el.onclick = () => { activeFolder = el.dataset.folder === "All recordings" ? null : el.dataset.folder; activeTag = null; activeView = "recordings"; render(); }); }
+    function renderTags() { const tags = [...new Set(recordings.flatMap(r => r.tags))].sort(); count.textContent = `${tags.length} tags`; content.innerHTML = `<div class="section-head"><h2>TAG CLOUD</h2><button class="ghost-btn tiny" id="newTag">＋ NEW TAG</button></div><div class="tag-cloud">${tags.map(t => `<button class="tag-tile" data-tag="${t}"><span class="tag-label">${t}</span><span class="tag-count">${recordings.filter(r => r.tags.includes(t)).length} recordings</span></button>`).join("")}</div>`; document.querySelectorAll(".tag-tile").forEach(el => el.onclick = () => { activeTag = el.dataset.tag; activeFolder = null; activeView = "recordings"; render(); }); document.getElementById("newTag").onclick = openTagSheet; }
+    function openTagSheet() { openSheet("ADD # TAG", `<input id="tagInput" placeholder="#topic" value="">`, () => { const value = document.getElementById("tagInput").value.trim(); if (value) { const tag = value.startsWith("#") ? value : `#${value}`; const record = recordings.find(r => r.id === editingId) || recordings[0]; if (!record.tags.includes(tag)) record.tags.push(tag); toast(`${tag} ADDED`); render(); } }); }
+    function openFolderSheet() { openSheet("MOVE TO FOLDER", `<select id="folderInput">${folders.slice(1).map(f => `<option>${f.name}</option>`).join("")}</select>`, () => { const record = recordings.find(r => r.id === editingId); if (record) record.folder = document.getElementById("folderInput").value; toast("FOLDER UPDATED"); render(); }); }
+    function openFilter() { openSheet("FILTER RECORDINGS", `<select id="filterInput"><option value="all">All recordings</option><option value="tag">With tags</option><option value="transcript">With transcript</option><option value="long">Over 5 minutes</option></select>`, () => { toast("FILTER APPLIED"); }); }
+    document.getElementById("newFolder").onclick = () => openSheet("NEW FOLDER", `<input id="folderName" placeholder="Folder name">`, () => { const name = document.getElementById("folderName").value.trim(); if (name) { folders.push({ name, count: 0, icon: "▰" }); toast("FOLDER CREATED"); render(); } });
+    document.querySelectorAll(".scope button").forEach(b => b.onclick = () => { activeView = b.dataset.view; activeFolder = null; activeTag = null; render(); });
+    query.oninput = render;
+    document.getElementById("shareSelected").onclick = () => toast(`SHARING ${selected.size} FILE${selected.size === 1 ? "" : "S"}`);
+    document.getElementById("deleteSelected").onclick = () => { const n = selected.size; selected.clear(); toast(`${n} RECORDING${n === 1 ? "" : "S"} DELETED`); render(); };
+    render();
+  </script>
+</body>
+</html>

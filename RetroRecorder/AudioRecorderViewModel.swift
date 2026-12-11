@@ -229,7 +229,9 @@ enum RecordingTagAddResult: Equatable {
 }
 
 @MainActor
-private final class RecordingLocationProvider: NSObject, @preconcurrency CLLocationManagerDelegate {
+final class RecordingLocationProvider: NSObject, @preconcurrency CLLocationManagerDelegate {
+    static let shared = RecordingLocationProvider()
+
     private let manager = CLLocationManager()
     private let geocoder = CLGeocoder()
     private var authorizationContinuations: [CheckedContinuation<CLAuthorizationStatus, Never>] = []
@@ -430,6 +432,7 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
     @Published var shadertoyWaveformSamples: [Double] = Array(repeating: 0, count: 512)
     @Published var recordings: [RecordingItem] = []
     @Published var playingRecordingID: RecordingItem.ID?
+    @Published private(set) var isPlaybackPlaying = false
     @Published var playbackElapsed: TimeInterval = 0
     @Published var transcribingRecordingID: RecordingItem.ID?
     @Published var copiedRecordingID: RecordingItem.ID?
@@ -484,7 +487,7 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
     private static let recordingBitDepthDefaultsKey = "recordingBitDepth"
     private static let liveRecognitionLanguageDefaultsKey = "liveRecognitionLanguage"
     private let inputManager = AudioSessionInputManager()
-    private let locationProvider = RecordingLocationProvider()
+    private let locationProvider = RecordingLocationProvider.shared
     private let transcriber = SpeechTranscriber()
     private let liveSpeechRecognizer = LiveSpeechRecognizer()
     private var recorder: AVAudioRecorder?
@@ -499,6 +502,7 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
     private var playbackSessionLeaseCount = 0
     private var routeObserver: NSObjectProtocol?
     private var cloudStoreObserver: NSObjectProtocol?
+    private var watchFileObserver: NSObjectProtocol?
     private var knownInputIDs = Set<AudioInputOption.ID>()
     private var activeRecordingURL: URL?
     private var recordingLiveActivity: Activity<RecordingLiveActivityAttributes>?
@@ -558,6 +562,14 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
                 self.recordings = RecordingStore.loadRecordings()
             }
         }
+        watchFileObserver = NotificationCenter.default.addObserver(
+            forName: .watchRecordingFileReceived,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard let self, notification.object is URL else { return }
+            self.recordings = RecordingStore.loadRecordings()
+        }
         recordings = RecordingStore.loadRecordings()
         routeObserver = NotificationCenter.default.addObserver(
             forName: AVAudioSession.routeChangeNotification,
@@ -577,6 +589,9 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
         }
         if let cloudStoreObserver {
             NotificationCenter.default.removeObserver(cloudStoreObserver)
+        }
+        if let watchFileObserver {
+            NotificationCenter.default.removeObserver(watchFileObserver)
         }
         meterTimer?.invalidate()
         playbackTimer?.invalidate()
@@ -831,6 +846,26 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
             refreshReviewRecordingIfNeeded(matching: recording.url)
         } catch {
             errorMessage = "重命名失败：\(error.localizedDescription)"
+        }
+    }
+
+    func moveRecording(_ recording: RecordingItem, to folderName: String?) {
+        do {
+            try RecordingStore.saveFolder(folderName, for: recording.url)
+            recordings = RecordingStore.loadRecordings()
+            refreshReviewRecordingIfNeeded(matching: recording.url)
+        } catch {
+            errorMessage = "移动录音失败：\(error.localizedDescription)"
+        }
+    }
+
+    func saveTags(_ tags: [String], for recording: RecordingItem) {
+        do {
+            try RecordingStore.saveTags(tags, for: recording.url)
+            recordings = RecordingStore.loadRecordings()
+            refreshReviewRecordingIfNeeded(matching: recording.url)
+        } catch {
+            errorMessage = "保存标签失败：\(error.localizedDescription)"
         }
     }
 
@@ -1150,6 +1185,7 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
 
             player = nextPlayer
             playingRecordingID = recording.id
+            isPlaybackPlaying = true
             installRemoteCommandHandlers(for: recording)
             updatePlaybackProgress()
             startPlaybackTimer()
@@ -1160,6 +1196,23 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
 
     func stopCurrentPlayback() {
         stopPlayback()
+    }
+
+    func togglePlayback(_ recording: RecordingItem) {
+        guard !isRecording else {
+            errorMessage = "请先停止录音。"
+            return
+        }
+
+        if playingRecordingID == recording.id, player != nil {
+            if player?.isPlaying == true {
+                pauseFromRemoteControl()
+            } else {
+                playFromRemoteControl()
+            }
+        } else {
+            play(recording)
+        }
     }
 
     func transcribe(_ recording: RecordingItem) async {
@@ -1303,6 +1356,7 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
                             with: transcript,
                             languageIdentifier: languageIdentifier
                         )
+                        WatchSessionReceiver.shared.sendLiveText(self.liveTranscript)
                     }
                 },
                 onError: { [weak self] error in
@@ -1654,6 +1708,7 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
         player?.stop()
         player = nil
         playingRecordingID = nil
+        isPlaybackPlaying = false
         playbackElapsed = 0
         removeRemoteCommandTargets()
         clearNowPlayingInfo()
@@ -1781,6 +1836,7 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
             playbackElapsed = 0
         }
         player.play()
+        isPlaybackPlaying = true
         startPlaybackTimer()
         updateNowPlayingInfo(force: true)
     }
@@ -1791,6 +1847,7 @@ final class AudioRecorderViewModel: NSObject, ObservableObject {
         }
 
         player.pause()
+        isPlaybackPlaying = false
         stopPlaybackTimer()
         updateNowPlayingInfo(force: true)
     }
@@ -2038,6 +2095,7 @@ extension AudioRecorderViewModel: AVAudioPlayerDelegate {
         Task { @MainActor in
             self.stopPlaybackTimer()
             self.playingRecordingID = nil
+            self.isPlaybackPlaying = false
             self.player = nil
             self.playbackElapsed = 0
             self.removeRemoteCommandTargets()

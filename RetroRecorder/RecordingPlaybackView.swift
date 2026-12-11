@@ -206,6 +206,14 @@ struct RecordingPlaybackView: View {
                 Spacer()
 
                 HStack(spacing: 8) {
+                    RecordingShareMenu(recording: currentRecording) {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: 15, weight: .black))
+                            .foregroundStyle(.pixelInk)
+                            .frame(width: 34, height: 34)
+                    }
+                    .accessibilityLabel(appLanguage.text(.share))
+
                     modeButton(.waveform)
                     modeButton(.transcript)
                 }
@@ -1508,7 +1516,7 @@ private final class RecordingPlaybackController: NSObject, ObservableObject {
         let url = recording.url
 
         Task.detached(priority: .userInitiated) {
-            let samples = Self.renderWaveformSamples(from: url, targetCount: 720)
+            let samples = RecordingWaveformSampler.render(from: url, targetCount: 720)
             await MainActor.run { [weak self] in
                 self?.waveformSamples = samples
             }

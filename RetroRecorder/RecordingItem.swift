@@ -47,6 +47,14 @@ struct RecordingItem: Identifiable, Equatable {
             .count ?? 0
     }
 
+    var folderName: String? {
+        metadata.folderName
+    }
+
+    var tags: [String] {
+        metadata.tags ?? []
+    }
+
     static func format(_ interval: TimeInterval) -> String {
         let safeInterval = max(0, Int(interval.rounded()))
         let hours = safeInterval / 3600

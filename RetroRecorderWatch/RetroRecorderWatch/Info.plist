@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleDisplayName</key>
+    <string>Retro Recorder</string>
+    <key>CFBundleExecutable</key>
+    <string>RetroRecorderWatch</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.lutan.RetroRecorder.watchkitapp</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>Retro Recorder</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleIconFiles</key>
+	<array>
+		<string>AppIcon</string>
+	</array>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Retro Recorder uses the microphone to record voice from Apple Watch.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Retro Recorder uses speech recognition to show Live Text while recording.</string>
+    <key>WKApplication</key>
+    <true/>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.lutan.RetroRecorder</string>
+</dict>
+</plist>

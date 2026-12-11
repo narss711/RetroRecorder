@@ -14,6 +14,8 @@ final class CloudRecording: NSManagedObject {
     @NSManaged var createdAt: Date?
     @NSManaged var duration: Double
     @NSManaged var title: String?
+    @NSManaged var folderName: String?
+    @NSManaged var tagsData: Data?
     @NSManaged var languageIdentifier: String?
     @NSManaged var transcript: String?
     @NSManaged var transcriptTimingData: Data?
@@ -286,6 +288,8 @@ final class CloudSyncStore {
     private func copyMetadata(from recording: RecordingItem, to managed: CloudRecording) {
         let metadata = recording.metadata
         managed.title = metadata.title
+        managed.folderName = metadata.folderName
+        managed.tagsData = try? JSONEncoder().encode(recording.tags)
         managed.languageIdentifier = metadata.languageIdentifier
         managed.transcript = recording.transcript
         managed.transcriptTimingData = try? JSONEncoder().encode(metadata.transcriptTimingSegments)
@@ -312,6 +316,7 @@ final class CloudSyncStore {
 
     private func makeMetadata(from managed: CloudRecording) -> RecordingMetadata {
         let tagTimes = (try? JSONDecoder().decode([TimeInterval].self, from: managed.tagTimesData ?? Data()))
+        let tags = (try? JSONDecoder().decode([String].self, from: managed.tagsData ?? Data()))
         let transcriptTimingSegments = try? JSONDecoder().decode(
             [TranscriptTimingSegment].self,
             from: managed.transcriptTimingData ?? Data()
@@ -334,6 +339,8 @@ final class CloudSyncStore {
             languageIdentifier: managed.languageIdentifier,
             transcriptTimingSegments: transcriptTimingSegments,
             title: managed.title,
+            folderName: managed.folderName,
+            tags: tags,
             tagTimes: tagTimes,
             recordIdentifier: managed.recordID,
             modifiedAt: managed.modifiedAt ?? managed.updatedAt,
@@ -418,6 +425,8 @@ final class CloudSyncStore {
             attribute("createdAt", .dateAttributeType, optional: false),
             attribute("duration", .doubleAttributeType, optional: false),
             attribute("title", .stringAttributeType),
+            attribute("folderName", .stringAttributeType),
+            attribute("tagsData", .binaryDataAttributeType, external: true),
             attribute("languageIdentifier", .stringAttributeType),
             attribute("transcript", .stringAttributeType),
             attribute("transcriptTimingData", .binaryDataAttributeType, external: true),

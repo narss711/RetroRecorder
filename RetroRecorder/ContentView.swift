@@ -1,4 +1,5 @@
 import Combine
+import AVFoundation
 import SwiftUI
 import UIKit
 
@@ -178,6 +179,9 @@ enum InterfaceRetroFont: String, CaseIterable, Identifiable {
     case pressStart2P
     case silkscreen
     case specialElite
+    case bitcountSingle
+    case doto
+    case sixtyfour
     case pixelifySans
     case fusionPixelSimplified
     case fusionPixelTraditional
@@ -209,7 +213,7 @@ enum InterfaceRetroFont: String, CaseIterable, Identifiable {
         case .russian:
             return [.system, .russoOne, .jura]
         case .system, .english, .spanish, .portuguese, .german, .french:
-            return [.system, .pixelifySans, .vt323, .pressStart2P, .silkscreen, .specialElite]
+            return [.system, .pixelifySans, .vt323, .pressStart2P, .silkscreen, .specialElite, .bitcountSingle, .doto, .sixtyfour]
         }
     }
 
@@ -229,6 +233,12 @@ enum InterfaceRetroFont: String, CaseIterable, Identifiable {
             return "Silkscreen"
         case .specialElite:
             return "Special Elite"
+        case .bitcountSingle:
+            return "Bitcount Single"
+        case .doto:
+            return "Doto"
+        case .sixtyfour:
+            return "Sixtyfour"
         case .pixelifySans:
             return "Pixelify Sans"
         case .fusionPixelSimplified:
@@ -262,6 +272,12 @@ enum InterfaceRetroFont: String, CaseIterable, Identifiable {
             return "Early web pixel"
         case .specialElite:
             return "Vintage typewriter"
+        case .bitcountSingle:
+            return "Variable pixel display"
+        case .doto:
+            return "Dot matrix"
+        case .sixtyfour:
+            return "Home computer pixel"
         case .pixelifySans:
             return "Modern pixel grid"
         case .fusionPixelSimplified, .fusionPixelTraditional, .fusionPixelJapanese:
@@ -303,6 +319,12 @@ enum InterfaceRetroFont: String, CaseIterable, Identifiable {
                 return "INPUT WAVE"
             case .specialElite:
                 return "New Recording"
+            case .bitcountSingle:
+                return "BITCOUNT"
+            case .doto:
+                return "DOTO 64"
+            case .sixtyfour:
+                return "SIXTYFOUR"
             default:
                 return "RETRO REC"
             }
@@ -321,6 +343,12 @@ enum InterfaceRetroFont: String, CaseIterable, Identifiable {
             return "Silkscreen-Regular"
         case .specialElite:
             return "SpecialElite-Regular"
+        case .bitcountSingle:
+            return "Bitcount-Regular"
+        case .doto:
+            return "Doto-Black"
+        case .sixtyfour:
+            return "Sixtyfour-Regular"
         case .pixelifySans:
             return "PixelifySans-Regular"
         case .fusionPixelSimplified:
@@ -373,6 +401,12 @@ enum InterfaceRetroFont: String, CaseIterable, Identifiable {
             return size * 0.92
         case .specialElite:
             return size * 1.05
+        case .bitcountSingle:
+            return size * 0.92
+        case .doto:
+            return size * 0.94
+        case .sixtyfour:
+            return size * 0.88
         case .pixelifySans:
             return size
         case .fusionPixelSimplified, .fusionPixelTraditional, .fusionPixelJapanese:
@@ -3567,20 +3601,25 @@ private struct RecordingRowView: View, Equatable {
     let recording: RecordingItem
     let recorder: AudioRecorderViewModel
     let isPlaying: Bool
+    let isPlaybackActive: Bool
     let playbackElapsed: TimeInterval
     let isTranscribing: Bool
     let isCopied: Bool
     let languageTitle: String
+    let isExpanded: Bool
     var isSelectionMode = false
     var isSelected = false
+    var searchQuery = ""
     var onToggleSelection: () -> Void = {}
+    var onToggleExpansion: () -> Void = {}
     var onDelete: () -> Void = {}
     var onOpenFullscreen: () -> Void = {}
 
-    @State private var isExpanded = false
     @State private var showingLanguagePicker = false
     @State private var showingRenamePrompt = false
     @State private var showingDetails = false
+    @State private var showingTagEditor = false
+    @State private var showingFolderPicker = false
     @State private var renameText = ""
 
     static func == (lhs: RecordingRowView, rhs: RecordingRowView) -> Bool {
@@ -3592,10 +3631,13 @@ private struct RecordingRowView: View, Equatable {
             && lhs.recording.transcriptCharacterCount == rhs.recording.transcriptCharacterCount
             && lhs.recording.tagTimes == rhs.recording.tagTimes
             && lhs.isPlaying == rhs.isPlaying
+            && lhs.isPlaybackActive == rhs.isPlaybackActive
             && Int(lhs.playbackElapsed) == Int(rhs.playbackElapsed)
             && lhs.isTranscribing == rhs.isTranscribing
             && lhs.isCopied == rhs.isCopied
             && lhs.languageTitle == rhs.languageTitle
+            && lhs.isExpanded == rhs.isExpanded
+            && lhs.searchQuery == rhs.searchQuery
             && lhs.isSelectionMode == rhs.isSelectionMode
             && lhs.isSelected == rhs.isSelected
     }
@@ -3605,7 +3647,7 @@ private struct RecordingRowView: View, Equatable {
     }
 
     private var durationDisplayText: String {
-        guard isPlaying else {
+        guard isPlaybackActive else {
             return recording.durationText
         }
 
@@ -3638,24 +3680,33 @@ private struct RecordingRowView: View, Equatable {
                     if isSelectionMode {
                         onToggleSelection()
                     } else {
-                        toggleExpanded()
+                        onToggleExpansion()
                     }
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(primaryTitle)
-                            .retroFont(size: 15, weight: .black, design: .monospaced)
+                        SearchHighlightedText(
+                            text: primaryTitle,
+                            query: searchQuery,
+                            size: 15,
+                            weight: .black
+                        )
                             .foregroundStyle(.pixelInk)
                             .lineLimit(1)
+                            .truncationMode(.tail)
                             .minimumScaleFactor(0.68)
 
                         HStack(spacing: 7) {
-                            InfoTag(systemName: "timer", text: durationDisplayText)
+                            InfoTag(systemName: "timer", text: durationDisplayText, fontSize: 9)
 
                             Text(recording.subtitle)
-                                .retroFont(size: 10, weight: .bold, design: .monospaced)
+                                .retroFont(size: 9, weight: .bold, design: .monospaced)
                                 .foregroundStyle(.pixelInk.opacity(0.52))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.72)
+                        }
+
+                        if recording.folderName != nil || recording.tags.isEmpty == false {
+                            organizationChips
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -3676,7 +3727,7 @@ private struct RecordingRowView: View, Equatable {
                     }
 
                     rowIconButton(systemName: "chevron.down", tint: .pixelInk.opacity(0.62)) {
-                        toggleExpanded()
+                        onToggleExpansion()
                     }
                     .rotationEffect(.degrees(isExpanded ? 180 : 0))
                 }
@@ -3684,24 +3735,26 @@ private struct RecordingRowView: View, Equatable {
 
             if isExpanded && !isSelectionMode {
                 VStack(alignment: .leading, spacing: 8) {
-                    MiniPixelWaveformStrip(
-                        seed: recording.id.absoluteString,
-                        isPlaying: isPlaying
+                    HistoryPlaybackStrip(
+                        recording: recording,
+                        isPlaying: isPlaying,
+                        isPlaybackActive: isPlaybackActive,
+                        playbackElapsed: playbackElapsed,
+                        onTogglePlayback: {
+                            recorder.togglePlayback(recording)
+                        }
                     )
                     .frame(height: 34)
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 9) {
-                            Button {
-                                recorder.play(recording)
-                            } label: {
+                            RecordingShareMenu(recording: recording) {
                                 DetailActionButton(
-                                    systemName: isPlaying ? "stop.circle.fill" : "play.circle.fill",
-                                    title: isPlaying ? "STOP" : "PLAY",
+                                    systemName: "square.and.arrow.up",
+                                    title: appLanguage.text(.share),
                                     tint: .pixelInk
                                 )
                             }
-                            .buttonStyle(.plain)
 
                             if isTranscribing {
                                 ProgressView()
@@ -3723,6 +3776,28 @@ private struct RecordingRowView: View, Equatable {
                             }
 
                             Button {
+                                showingTagEditor = true
+                            } label: {
+                                DetailActionButton(
+                                    systemName: "number",
+                                    title: "TAG",
+                                    tint: .pixelInk
+                                )
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                showingFolderPicker = true
+                            } label: {
+                                DetailActionButton(
+                                    systemName: "folder",
+                                    title: "MOVE",
+                                    tint: .pixelInk
+                                )
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
                                 showingDetails = true
                             } label: {
                                 DetailActionButton(
@@ -3732,14 +3807,6 @@ private struct RecordingRowView: View, Equatable {
                                 )
                             }
                             .buttonStyle(.plain)
-
-                            ShareLink(item: recording.url) {
-                                DetailActionButton(
-                                    systemName: "square.and.arrow.up",
-                                    title: appLanguage.text(.share),
-                                    tint: .pixelInk
-                                )
-                            }
 
                             Button {
                                 onDelete()
@@ -3778,6 +3845,12 @@ private struct RecordingRowView: View, Equatable {
         .sheet(isPresented: $showingDetails) {
             RecordingDetailsView(recording: recording)
         }
+        .sheet(isPresented: $showingTagEditor) {
+            RecordingTagEditorView(recording: recording, recorder: recorder)
+        }
+        .sheet(isPresented: $showingFolderPicker) {
+            RecordingFolderPickerView(recording: recording, recorder: recorder)
+        }
         .alert("编辑录音名称", isPresented: $showingRenamePrompt) {
             TextField("录音名称", text: $renameText)
 
@@ -3789,15 +3862,6 @@ private struct RecordingRowView: View, Equatable {
         } message: {
             Text("修改后将覆盖当前录音名称。")
         }
-        .onAppear {
-            isExpanded = false
-        }
-    }
-
-    private func toggleExpanded() {
-        withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
-            isExpanded.toggle()
-        }
     }
 
     private func rowIconButton(systemName: String, tint: Color, action: @escaping () -> Void) -> some View {
@@ -3808,6 +3872,36 @@ private struct RecordingRowView: View, Equatable {
                 .frame(width: 34, height: 34)
         }
         .buttonStyle(.plain)
+    }
+
+    private var organizationChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 5) {
+                if let folderName = recording.folderName {
+                    organizationChip("▰ \(folderName)", prominent: true)
+                }
+
+                ForEach(recording.tags, id: \.self) { tag in
+                    organizationChip(tag, prominent: false)
+                }
+            }
+        }
+    }
+
+    private func organizationChip(_ title: String, prominent: Bool) -> some View {
+        SearchHighlightedText(
+            text: title,
+            query: searchQuery,
+            size: 8,
+            weight: .black
+        )
+            .foregroundStyle(.pixelInk)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(
+                prominent ? Color.pixelPanel.opacity(0.72) : Color.pixelPanel.opacity(0.42),
+                in: PixelCornerShape(cornerRadius: 3)
+            )
     }
 
     @ViewBuilder
@@ -3854,14 +3948,57 @@ private struct RecordingRowView: View, Equatable {
             }
 
             if let transcript = recording.transcript {
-                Text(transcript)
-                    .retroFont(size: 13, weight: .semibold, design: .monospaced)
+                SearchHighlightedText(
+                    text: transcript,
+                    query: searchQuery,
+                    size: 13,
+                    weight: .semibold
+                )
                     .foregroundStyle(.pixelInk.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .padding(.top, 2)
+    }
+}
+
+private struct SearchHighlightedText: View {
+    let text: String
+    let query: String
+    let size: CGFloat
+    let weight: Font.Weight
+
+    var body: some View {
+        Text(attributedText)
+            .retroFont(size: size, weight: weight, design: .monospaced)
+    }
+
+    private var attributedText: AttributedString {
+        var output = AttributedString(text)
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmedQuery.isEmpty == false else {
+            return output
+        }
+
+        var searchStart = text.startIndex
+        while searchStart < text.endIndex,
+              let match = text.range(
+                of: trimmedQuery,
+                options: [.caseInsensitive, .diacriticInsensitive],
+                range: searchStart..<text.endIndex
+              ) {
+            let startOffset = text.distance(from: text.startIndex, to: match.lowerBound)
+            let endOffset = text.distance(from: text.startIndex, to: match.upperBound)
+            let outputStart = output.index(output.startIndex, offsetByCharacters: startOffset)
+            let outputEnd = output.index(output.startIndex, offsetByCharacters: endOffset)
+
+            output[outputStart..<outputEnd].foregroundColor = .pixelRed
+            output[outputStart..<outputEnd].underlineStyle = .single
+            searchStart = match.upperBound
+        }
+
+        return output
     }
 }
 
@@ -3887,6 +4024,110 @@ private struct DetailActionButton: View {
     }
 }
 
+private struct HistoryPlaybackStrip: View {
+    let recording: RecordingItem
+    let isPlaying: Bool
+    let isPlaybackActive: Bool
+    let playbackElapsed: TimeInterval
+    let onTogglePlayback: () -> Void
+    @State private var waveformSamples: [Double] = []
+
+    private var progress: CGFloat {
+        guard isPlaybackActive, recording.duration > 0 else {
+            return 0
+        }
+
+        return min(1, max(0, CGFloat(playbackElapsed / recording.duration)))
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .bottomLeading) {
+                ActualPixelWaveformStrip(
+                    samples: waveformSamples,
+                    isPlaying: isPlaying
+                )
+
+                Rectangle()
+                    .fill(Color.pixelInk.opacity(0.14))
+                    .frame(height: 3)
+
+                Rectangle()
+                    .fill(Color.pixelRed)
+                    .frame(width: proxy.size.width * progress, height: 3)
+
+                HStack(spacing: 7) {
+                    Button(action: onTogglePlayback) {
+                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                            .font(.system(size: 12, weight: .black))
+                            .foregroundStyle(.pixelInk)
+                            .frame(width: 28, height: 26)
+                            .background(Color.pixelPaper.opacity(0.9), in: PixelCornerShape(cornerRadius: 3))
+                    }
+                    .buttonStyle(.plain)
+
+                    Text(isPlaybackActive ? RecordingItem.format(playbackElapsed) : "00:00")
+                        .retroFont(size: 9, weight: .black, design: .monospaced)
+                        .foregroundStyle(.pixelInk)
+
+                    Text("/ \(recording.durationText)")
+                        .retroFont(size: 8, weight: .bold, design: .monospaced)
+                        .foregroundStyle(.pixelInk.opacity(0.7))
+
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 5)
+                .padding(.bottom, 5)
+            }
+            .clipShape(PixelCornerShape(cornerRadius: 3))
+        }
+        .task(id: recording.url) {
+            let url = recording.url
+            waveformSamples = await Task.detached(priority: .userInitiated) {
+                RecordingWaveformSampler.render(from: url, targetCount: 160)
+            }.value
+        }
+    }
+}
+
+private struct ActualPixelWaveformStrip: View {
+    let samples: [Double]
+    let isPlaying: Bool
+
+    var body: some View {
+        Canvas { context, size in
+            let displaySamples = samples.isEmpty ? Array(repeating: 0.015, count: 160) : samples
+            let cell: CGFloat = 2
+            let gap: CGFloat = 2
+            let step = cell + gap
+            let midY = size.height * 0.5
+            let maxRows = max(2, Int(size.height / step / 2))
+
+            for index in displaySamples.indices {
+                let x = CGFloat(index) * size.width / CGFloat(displaySamples.count)
+                guard x < size.width else {
+                    continue
+                }
+
+                let level = min(1, max(0.015, displaySamples[index]))
+                let rows = max(1, Int((level * Double(maxRows)).rounded(.up)))
+
+                for offset in -rows...rows {
+                    let y = midY + CGFloat(offset) * step
+                    let rect = CGRect(x: x, y: y, width: cell, height: cell)
+                    let opacity = isPlaying ? 0.86 : 0.48
+                    context.fill(Path(rect), with: .color(.pixelInk.opacity(opacity)))
+                }
+            }
+        }
+        .background(Color.pixelPanel.opacity(0.35))
+        .overlay {
+            Rectangle()
+                .stroke(.pixelInk.opacity(0.2), lineWidth: 1)
+        }
+    }
+}
+
 private struct RecordingDetailsView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -3908,6 +4149,11 @@ private struct RecordingDetailsView: View {
                             detailRow("NAME", recording.title)
                             detailRow("DURATION", recording.durationText)
                             detailRow("RECORDED", dateText(metadata.recordedAt ?? recording.createdAt))
+                        }
+
+                        detailSection("ORGANIZATION") {
+                            detailRow("FOLDER", recording.folderName ?? "Unfiled")
+                            detailRow("TAGS", recording.tags.isEmpty ? "None" : recording.tags.joined(separator: " "))
                         }
 
                         detailSection("LOCATION") {
@@ -4035,6 +4281,86 @@ private struct RecordingDetailsView: View {
     }()
 }
 
+enum RecordingWaveformSampler {
+    static func render(from url: URL, targetCount: Int) -> [Double] {
+        guard targetCount > 0 else {
+            return []
+        }
+
+        let emptySamples = Array(repeating: 0.0, count: targetCount)
+
+        do {
+            let file = try AVAudioFile(forReading: url)
+            let frameCount = Int(file.length)
+            let format = file.processingFormat
+            let channelCount = max(1, Int(format.channelCount))
+
+            guard frameCount > 0 else {
+                return emptySamples
+            }
+
+            var bucketSquares = Array(repeating: 0.0, count: targetCount)
+            var bucketCounts = Array(repeating: 0, count: targetCount)
+            let chunkSize = 4_096
+            var globalFrameOffset = 0
+
+            while globalFrameOffset < frameCount {
+                let framesToRead = min(chunkSize, frameCount - globalFrameOffset)
+                guard let buffer = AVAudioPCMBuffer(
+                    pcmFormat: format,
+                    frameCapacity: AVAudioFrameCount(framesToRead)
+                ) else {
+                    break
+                }
+
+                try file.read(into: buffer, frameCount: AVAudioFrameCount(framesToRead))
+                let frameLength = Int(buffer.frameLength)
+
+                guard frameLength > 0,
+                      let channelData = buffer.floatChannelData else {
+                    break
+                }
+
+                for frame in 0..<frameLength {
+                    var mixedSample: Float = 0
+
+                    for channelIndex in 0..<channelCount {
+                        mixedSample += channelData[channelIndex][frame]
+                    }
+
+                    let normalizedSample = Double(mixedSample / Float(channelCount))
+                    let bucketIndex = min(
+                        targetCount - 1,
+                        (globalFrameOffset + frame) * targetCount / frameCount
+                    )
+                    bucketSquares[bucketIndex] += normalizedSample * normalizedSample
+                    bucketCounts[bucketIndex] += 1
+                }
+
+                globalFrameOffset += frameLength
+            }
+
+            var samples = bucketSquares.enumerated().map { index, sumSquares in
+                guard bucketCounts[index] > 0 else {
+                    return 0.0
+                }
+
+                return sqrt(sumSquares / Double(bucketCounts[index]))
+            }
+
+            let peak = samples.max() ?? 0
+            guard peak > 0 else {
+                return emptySamples
+            }
+
+            samples = samples.map { min(1, max(0.015, sqrt($0 / peak))) }
+            return samples
+        } catch {
+            return emptySamples
+        }
+    }
+}
+
 private struct MiniPixelWaveformStrip: View {
     let seed: String
     let isPlaying: Bool
@@ -4086,6 +4412,7 @@ private struct MiniPixelWaveformStrip: View {
 private final class RecordingHistoryProjection: ObservableObject {
     @Published private(set) var recordings: [RecordingItem]
     @Published private(set) var playingRecordingID: RecordingItem.ID?
+    @Published private(set) var isPlaybackPlaying: Bool
     @Published private(set) var playbackElapsed: TimeInterval
     @Published private(set) var transcribingRecordingID: RecordingItem.ID?
     @Published private(set) var copiedRecordingID: RecordingItem.ID?
@@ -4095,6 +4422,7 @@ private final class RecordingHistoryProjection: ObservableObject {
     init(recorder: AudioRecorderViewModel) {
         recordings = recorder.recordings
         playingRecordingID = recorder.playingRecordingID
+        isPlaybackPlaying = recorder.isPlaybackPlaying
         playbackElapsed = TimeInterval(Int(recorder.playbackElapsed))
         transcribingRecordingID = recorder.transcribingRecordingID
         copiedRecordingID = recorder.copiedRecordingID
@@ -4107,6 +4435,11 @@ private final class RecordingHistoryProjection: ObservableObject {
         recorder.$playingRecordingID
             .removeDuplicates()
             .sink { [weak self] in self?.playingRecordingID = $0 }
+            .store(in: &cancellables)
+
+        recorder.$isPlaybackPlaying
+            .removeDuplicates()
+            .sink { [weak self] in self?.isPlaybackPlaying = $0 }
             .store(in: &cancellables)
 
         recorder.$playbackElapsed
@@ -4127,20 +4460,71 @@ private final class RecordingHistoryProjection: ObservableObject {
     }
 }
 
+private enum HistoryLibraryMode: String, CaseIterable, Identifiable {
+    case recordings
+    case folders
+    case tags
+
+    var id: String { rawValue }
+}
+
 private struct RecordingHistoryView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appLanguage) private var appLanguage
     @Environment(\.interfaceRetroFont) private var interfaceRetroFont
+    @AppStorage("recordingFolders") private var savedFolderStorage = ""
 
     let recorder: AudioRecorderViewModel
     @StateObject private var projection: RecordingHistoryProjection
+    @State private var libraryMode: HistoryLibraryMode = .recordings
+    @State private var searchText = ""
+    @State private var selectedFolder: String?
+    @State private var selectedTag: String?
+    @State private var expandedRecordingID: RecordingItem.ID?
     @State private var isSelectionMode = false
     @State private var selectedRecordingIDs: Set<RecordingItem.ID> = []
     @State private var fullScreenRecording: RecordingItem?
+    @State private var showingNewFolder = false
+    @State private var showingShareSheet = false
 
     init(recorder: AudioRecorderViewModel) {
         self.recorder = recorder
         _projection = StateObject(wrappedValue: RecordingHistoryProjection(recorder: recorder))
+    }
+
+    private var folderNames: [String] {
+        let builtIns = ["Ideas", "Journal", "Interviews", "Field notes"]
+        let saved = savedFolderStorage
+            .split(separator: "\n")
+            .map(String.init)
+            .filter { !$0.isEmpty }
+        return Array(Set(builtIns + saved)).sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
+
+    private var tagNames: [String] {
+        Array(Set(projection.recordings.flatMap(\.tags)))
+            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
+
+    private var filteredRecordings: [RecordingItem] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+
+        return projection.recordings.filter { recording in
+            let matchesFolder = selectedFolder == nil || recording.folderName == selectedFolder
+            let matchesTag = selectedTag == nil || recording.tags.contains(selectedTag!)
+            let searchableText = [
+                recording.title,
+                recording.folderName ?? "",
+                recording.transcript ?? "",
+                recording.tags.joined(separator: " ")
+            ].joined(separator: " ").lowercased()
+            let matchesSearch = query.isEmpty || searchableText.contains(query)
+            return matchesFolder && matchesTag && matchesSearch
+        }
+    }
+
+    private var selectedRecordings: [RecordingItem] {
+        projection.recordings.filter { selectedRecordingIDs.contains($0.id) }
     }
 
     var body: some View {
@@ -4150,48 +4534,17 @@ private struct RecordingHistoryView: View {
             GeometryReader { proxy in
                 VStack(alignment: .leading, spacing: 8) {
                     historyHeader
+                    searchField
+                    scopePicker
 
                     Group {
-                        if projection.recordings.isEmpty {
-                            VStack(spacing: 12) {
-                                PixelSpeakerGrille()
-                                    .frame(width: 64, height: 52)
-                                    .opacity(0.44)
-
-                                Text(appLanguage.text(.noRecordings).uppercased())
-                                    .retroFont(size: 14, weight: .black, design: .monospaced)
-                                    .foregroundStyle(.pixelInk.opacity(0.62))
-                            }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        } else {
-                            ScrollView {
-                                LazyVStack(spacing: 0) {
-                                    ForEach(projection.recordings) { recording in
-                                        RecordingRowView(
-                                            recording: recording,
-                                            recorder: recorder,
-                                            isPlaying: projection.playingRecordingID == recording.id,
-                                            playbackElapsed: projection.playbackElapsed,
-                                            isTranscribing: projection.transcribingRecordingID == recording.id,
-                                            isCopied: projection.copiedRecordingID == recording.id,
-                                            languageTitle: recorder.languageTitle(for: recording),
-                                            isSelectionMode: isSelectionMode,
-                                            isSelected: selectedRecordingIDs.contains(recording.id),
-                                            onToggleSelection: {
-                                                toggleSelection(for: recording)
-                                            },
-                                            onDelete: {
-                                                recorder.delete(recording)
-                                                selectedRecordingIDs.remove(recording.id)
-                                            },
-                                            onOpenFullscreen: {
-                                                openFullScreenPlayback(recording)
-                                            }
-                                        )
-                                        .equatable()
-                                    }
-                                }
-                            }
+                        switch libraryMode {
+                        case .recordings:
+                            recordingsContent
+                        case .folders:
+                            foldersContent
+                        case .tags:
+                            tagsContent
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -4201,17 +4554,14 @@ private struct RecordingHistoryView: View {
                             .stroke(.pixelInk, lineWidth: 3)
                     }
 
-                    if isSelectionMode {
+                    if isSelectionMode && libraryMode == .recordings {
                         selectionToolbar
                     }
 
                     historyFooter
                 }
                 .padding(9)
-                .frame(
-                    width: max(0, proxy.size.width - 14),
-                    height: max(0, proxy.size.height - 12)
-                )
+                .frame(width: max(0, proxy.size.width - 14), height: max(0, proxy.size.height - 12))
                 .background(Color.pixelPanel)
                 .overlay {
                     PixelCornerShape(cornerRadius: 8)
@@ -4231,6 +4581,14 @@ private struct RecordingHistoryView: View {
                 .environment(\.interfaceRetroFont, interfaceRetroFont)
                 .environment(\.font, interfaceRetroFont.font(size: 15, weight: .regular))
         }
+        .sheet(isPresented: $showingNewFolder) {
+            NewRecordingFolderView { folderName in
+                addFolder(folderName)
+            }
+        }
+        .sheet(isPresented: $showingShareSheet) {
+            RecordingShareSheet(items: selectedRecordings.map(\.url))
+        }
         .onChange(of: projection.recordings) { _, recordings in
             let existingIDs = Set(recordings.map(\.id))
             selectedRecordingIDs = selectedRecordingIDs.intersection(existingIDs)
@@ -4240,120 +4598,370 @@ private struct RecordingHistoryView: View {
             if recordings.isEmpty {
                 isSelectionMode = false
             }
+            if let expandedRecordingID, existingIDs.contains(expandedRecordingID) == false {
+                self.expandedRecordingID = nil
+            }
         }
     }
 
     private var historyHeader: some View {
-        HStack(spacing: 12) {
-            Button {
-                dismiss()
-            } label: {
+        HStack(spacing: 8) {
+            Button { dismiss() } label: {
                 Image(systemName: "arrow.left")
                     .font(.system(size: 18, weight: .black))
                     .foregroundStyle(.pixelInk)
-                    .frame(width: 44, height: 44)
+                    .frame(width: 38, height: 42)
             }
             .buttonStyle(.plain)
 
-            Text("HISTORY")
-                .retroFont(size: 22, weight: .black, design: .monospaced)
-                .foregroundStyle(.pixelInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.66)
-                .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("HISTORY")
+                    .retroFont(size: 21, weight: .black, design: .monospaced)
+                    .foregroundStyle(.pixelInk)
+                Text("\(filteredRecordings.count) / \(projection.recordings.count) RECORDINGS")
+                    .retroFont(size: 8, weight: .bold, design: .monospaced)
+                    .foregroundStyle(.pixelInk.opacity(0.56))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-            if projection.recordings.isEmpty {
-                PixelSpeakerGrille()
-                    .frame(width: 42, height: 38)
-                    .opacity(0.58)
-            } else {
-                Button {
-                    isSelectionMode.toggle()
-                    selectedRecordingIDs.removeAll()
-                } label: {
-                    Text(isSelectionMode ? appLanguage.text(.cancel).uppercased() : appLanguage.text(.select).uppercased())
-                        .retroFont(size: 12, weight: .black, design: .monospaced)
-                        .foregroundStyle(.pixelInk)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.56)
-                        .multilineTextAlignment(.center)
-                        .frame(width: 68, height: 44)
+            Button { showingNewFolder = true } label: {
+                Image(systemName: "folder.badge.plus")
+                    .font(.system(size: 17, weight: .black))
+                    .foregroundStyle(.pixelInk)
+                    .frame(width: 38, height: 42)
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                isSelectionMode.toggle()
+                selectedRecordingIDs.removeAll()
+            } label: {
+                Image(systemName: isSelectionMode ? "xmark" : "checkmark.square")
+                    .font(.system(size: 17, weight: .black))
+                    .foregroundStyle(.pixelInk)
+                    .frame(width: 38, height: 42)
+            }
+            .buttonStyle(.plain)
+            .disabled(projection.recordings.isEmpty)
+        }
+        .padding(.horizontal, 6)
+        .frame(height: 46)
+        .background(Color.pixelPaper)
+        .overlay { Rectangle().stroke(.pixelInk, lineWidth: 2) }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 14, weight: .black))
+            TextField("SEARCH TITLE, TEXT, #TAG...", text: $searchText)
+                .retroFont(size: 10, weight: .black, design: .monospaced)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            if searchText.isEmpty == false {
+                Button { searchText = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 13, weight: .black))
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 8)
-        .frame(height: 46)
+        .foregroundStyle(.pixelInk)
+        .padding(.horizontal, 10)
+        .frame(height: 38)
         .background(Color.pixelPaper)
-        .overlay {
-            Rectangle()
-                .stroke(.pixelInk, lineWidth: 2)
+        .overlay { Rectangle().stroke(.pixelInk, lineWidth: 2) }
+    }
+
+    private var scopePicker: some View {
+        HStack(spacing: 3) {
+            scopeButton("RECORDINGS", mode: .recordings)
+            scopeButton("FOLDERS", mode: .folders)
+            scopeButton("# TAGS", mode: .tags)
+        }
+        .frame(height: 34)
+    }
+
+    private func scopeButton(_ title: String, mode: HistoryLibraryMode) -> some View {
+        Button {
+            libraryMode = mode
+            if mode != .recordings {
+                isSelectionMode = false
+                selectedRecordingIDs.removeAll()
+            }
+        } label: {
+            Text(title)
+                .retroFont(size: 9, weight: .black, design: .monospaced)
+                .foregroundStyle(libraryMode == mode ? .pixelPaper : .pixelInk)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(libraryMode == mode ? Color.pixelInk : Color.clear)
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .bottom) { Rectangle().fill(.pixelInk).frame(height: 2) }
+    }
+
+    @ViewBuilder
+    private var recordingsContent: some View {
+        VStack(spacing: 0) {
+            if let selectedFolder {
+                activeFolderFilterBar(selectedFolder)
+            }
+
+            if filteredRecordings.isEmpty {
+                VStack(spacing: 12) {
+                    PixelSpeakerGrille().frame(width: 64, height: 52).opacity(0.44)
+                    Text(projection.recordings.isEmpty ? appLanguage.text(.noRecordings).uppercased() : "NO MATCHING RECORDINGS")
+                        .retroFont(size: 13, weight: .black, design: .monospaced)
+                        .foregroundStyle(.pixelInk.opacity(0.62))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(filteredRecordings) { recording in
+                            RecordingRowView(
+                                recording: recording,
+                                recorder: recorder,
+                                isPlaying: projection.isPlaybackPlaying && projection.playingRecordingID == recording.id,
+                                isPlaybackActive: projection.playingRecordingID == recording.id,
+                                playbackElapsed: projection.playbackElapsed,
+                                isTranscribing: projection.transcribingRecordingID == recording.id,
+                                isCopied: projection.copiedRecordingID == recording.id,
+                                languageTitle: recorder.languageTitle(for: recording),
+                                isExpanded: expandedRecordingID == recording.id,
+                                isSelectionMode: isSelectionMode,
+                                isSelected: selectedRecordingIDs.contains(recording.id),
+                                searchQuery: searchText,
+                                onToggleSelection: { toggleSelection(for: recording) },
+                                onToggleExpansion: { toggleExpansion(for: recording) },
+                                onDelete: {
+                                    recorder.delete(recording)
+                                    selectedRecordingIDs.remove(recording.id)
+                                },
+                                onOpenFullscreen: { openFullScreenPlayback(recording) }
+                            )
+                            .equatable()
+                        }
+                    }
+                }
+            }
         }
     }
 
-    private var selectionToolbar: some View {
-        HStack(spacing: 10) {
-            Text(appLanguage.format(.selectedCountFormat, selectedRecordingIDs.count))
-                .retroFont(size: 12, weight: .black, design: .monospaced)
-                .foregroundStyle(.pixelInk.opacity(0.72))
+    private func activeFolderFilterBar(_ folderName: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "folder.fill")
+                .font(.system(size: 12, weight: .black))
+
+            Text(folderName)
+                .retroFont(size: 10, weight: .black, design: .monospaced)
                 .lineLimit(1)
-                .minimumScaleFactor(0.72)
+                .truncationMode(.tail)
 
             Spacer(minLength: 6)
 
             Button {
-                deleteSelectedRecordings()
+                selectedFolder = nil
             } label: {
-                Image(systemName: "trash.fill")
+                HStack(spacing: 4) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 12, weight: .black))
+                    Text("CLEAR FOLDER")
+                        .retroFont(size: 8, weight: .black, design: .monospaced)
+                }
+                .foregroundStyle(.pixelInk)
+                .padding(.horizontal, 8)
+                .frame(height: 28)
+                .background(Color.pixelPanel.opacity(0.56), in: PixelCornerShape(cornerRadius: 3))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Clear folder selection")
+        }
+        .foregroundStyle(.pixelInk)
+        .padding(.horizontal, 10)
+        .frame(height: 36)
+        .background(Color.pixelPaper.opacity(0.78))
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(.pixelInk.opacity(0.26))
+                .frame(height: 1)
+        }
+    }
+
+    private var foldersContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("FOLDERS")
+                    .retroFont(size: 11, weight: .black, design: .monospaced)
+                    .foregroundStyle(.pixelInk.opacity(0.64))
+
+                folderTile("All recordings", count: projection.recordings.count, isWide: true)
+
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 9), GridItem(.flexible(), spacing: 9)], spacing: 9) {
+                    ForEach(folderNames, id: \.self) { folder in
+                        folderTile(folder, count: projection.recordings.filter { $0.folderName == folder }.count, isWide: false)
+                    }
+                }
+            }
+            .padding(12)
+        }
+    }
+
+    @ViewBuilder
+    private func folderTile(_ title: String, count: Int, isWide: Bool) -> some View {
+        if isWide {
+            folderTileButton(title, count: count, minHeight: 58)
+                .gridCellColumns(2)
+        } else {
+            folderTileButton(title, count: count, minHeight: 94)
+        }
+    }
+
+    private func folderTileButton(_ title: String, count: Int, minHeight: CGFloat) -> some View {
+        Button {
+            selectedFolder = title == "All recordings" ? nil : title
+            selectedTag = nil
+            libraryMode = .recordings
+        } label: {
+            HStack(spacing: 10) {
+                Text("▰")
+                    .font(.system(size: 23, weight: .black))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .retroFont(size: 11, weight: .black, design: .monospaced)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Text("\(count) RECORDINGS")
+                        .retroFont(size: 8, weight: .bold, design: .monospaced)
+                        .foregroundStyle(.pixelInk.opacity(0.56))
+                }
+                Spacer(minLength: 0)
+                Text("›")
                     .font(.system(size: 18, weight: .black))
+            }
+            .foregroundStyle(.pixelInk)
+            .padding(10)
+            .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
+            .background(Color.pixelPaper.opacity(0.72), in: PixelCornerShape(cornerRadius: 4))
+            .overlay { PixelCornerShape(cornerRadius: 4).stroke(.pixelInk.opacity(0.72), lineWidth: 2) }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var tagsContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("TAG CLOUD")
+                    .retroFont(size: 11, weight: .black, design: .monospaced)
+                    .foregroundStyle(.pixelInk.opacity(0.64))
+
+                if tagNames.isEmpty {
+                    Text("ADD #TAGS FROM A RECORDING")
+                        .retroFont(size: 11, weight: .black, design: .monospaced)
+                        .foregroundStyle(.pixelInk.opacity(0.54))
+                        .frame(maxWidth: .infinity, minHeight: 100)
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 108), spacing: 9)], spacing: 9) {
+                        ForEach(tagNames, id: \.self) { tag in
+                            Button {
+                                selectedTag = tag
+                                selectedFolder = nil
+                                libraryMode = .recordings
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(tag)
+                                        .retroFont(size: 12, weight: .black, design: .monospaced)
+                                    Text("\(projection.recordings.filter { $0.tags.contains(tag) }.count) RECORDINGS")
+                                        .retroFont(size: 8, weight: .bold, design: .monospaced)
+                                        .foregroundStyle(.pixelInk.opacity(0.56))
+                                }
+                                .foregroundStyle(.pixelInk)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(10)
+                                .background(Color.pixelPanel.opacity(0.44), in: PixelCornerShape(cornerRadius: 4))
+                                .overlay { PixelCornerShape(cornerRadius: 4).stroke(.pixelInk.opacity(0.72), lineWidth: 2) }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+            .padding(12)
+        }
+    }
+
+    private var selectionToolbar: some View {
+        HStack(spacing: 9) {
+            Text(appLanguage.format(.selectedCountFormat, selectedRecordingIDs.count))
+                .retroFont(size: 11, weight: .black, design: .monospaced)
+                .foregroundStyle(.pixelInk.opacity(0.72))
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
+
+            Spacer(minLength: 3)
+
+            Button { showingShareSheet = true } label: {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 17, weight: .black))
                     .foregroundStyle(selectedRecordingIDs.isEmpty ? .pixelInk.opacity(0.42) : .pixelPaper)
-                    .frame(width: 52, height: 44)
-                    .background(
-                        selectedRecordingIDs.isEmpty ? Color.pixelInk.opacity(0.12) : Color.pixelInk,
-                        in: PixelCornerShape(cornerRadius: 5)
-                    )
+                    .frame(width: 48, height: 42)
+                    .background(selectedRecordingIDs.isEmpty ? Color.pixelInk.opacity(0.12) : Color.pixelInk, in: PixelCornerShape(cornerRadius: 5))
             }
             .buttonStyle(.plain)
             .disabled(selectedRecordingIDs.isEmpty)
-            .accessibilityLabel(appLanguage.text(.delete))
+
+            Button { deleteSelectedRecordings() } label: {
+                Image(systemName: "trash.fill")
+                    .font(.system(size: 17, weight: .black))
+                    .foregroundStyle(selectedRecordingIDs.isEmpty ? .pixelInk.opacity(0.42) : .pixelPaper)
+                    .frame(width: 48, height: 42)
+                    .background(selectedRecordingIDs.isEmpty ? Color.pixelInk.opacity(0.12) : Color.pixelRed, in: PixelCornerShape(cornerRadius: 5))
+            }
+            .buttonStyle(.plain)
+            .disabled(selectedRecordingIDs.isEmpty)
         }
         .padding(.horizontal, 10)
-        .frame(maxWidth: .infinity)
-        .frame(height: 52)
+        .frame(maxWidth: .infinity, minHeight: 50)
         .background(Color.pixelPaper)
-        .overlay {
-            Rectangle()
-                .stroke(.pixelInk.opacity(0.72), lineWidth: 2)
-        }
+        .overlay { Rectangle().stroke(.pixelInk.opacity(0.72), lineWidth: 2) }
     }
 
     private var historyFooter: some View {
         HStack {
-            PixelSpeakerGrille()
-                .frame(width: 42, height: 28)
-                .opacity(0.54)
-
+            PixelSpeakerGrille().frame(width: 36, height: 24).opacity(0.54)
             Spacer()
-
-            Text("\(projection.recordings.count) RECORDINGS")
-                .retroFont(size: 13, weight: .black, design: .monospaced)
+            Text("\(filteredRecordings.count) RECORDINGS")
+                .retroFont(size: 11, weight: .black, design: .monospaced)
                 .foregroundStyle(.pixelInk.opacity(0.64))
                 .lineLimit(1)
                 .minimumScaleFactor(0.72)
-
             Spacer()
-
-            PixelSpeakerGrille()
-                .frame(width: 42, height: 28)
-                .opacity(0.54)
+            PixelSpeakerGrille().frame(width: 36, height: 24).opacity(0.54)
         }
         .padding(.horizontal, 10)
-        .frame(height: 34)
+        .frame(height: 28)
+    }
+
+    private func addFolder(_ folderName: String) {
+        let cleanName = folderName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard cleanName.isEmpty == false else { return }
+        var names = savedFolderStorage.split(separator: "\n").map(String.init)
+        if names.contains(where: { $0.caseInsensitiveCompare(cleanName) == .orderedSame }) == false {
+            names.append(cleanName)
+            savedFolderStorage = names.joined(separator: "\n")
+        }
+        libraryMode = .folders
     }
 
     private func openFullScreenPlayback(_ recording: RecordingItem) {
         recorder.stopCurrentPlayback()
         fullScreenRecording = recording
+    }
+
+    private func toggleExpansion(for recording: RecordingItem) {
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
+            expandedRecordingID = expandedRecordingID == recording.id ? nil : recording.id
+        }
     }
 
     private func toggleSelection(for recording: RecordingItem) {
@@ -4369,6 +4977,349 @@ private struct RecordingHistoryView: View {
         selectedRecordingIDs.removeAll()
         isSelectionMode = false
     }
+}
+
+private struct NewRecordingFolderView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    let onSave: (String) -> Void
+    @State private var folderName = ""
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                AdaptiveAppBackground()
+
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("NEW FOLDER")
+                        .retroFont(size: 18, weight: .black, design: .monospaced)
+                        .foregroundStyle(.pixelInk)
+
+                    TextField("Folder name", text: $folderName)
+                        .retroFont(size: 13, weight: .bold, design: .monospaced)
+                        .textInputAutocapitalization(.words)
+                        .padding(.horizontal, 11)
+                        .frame(height: 46)
+                        .background(Color.pixelPaper)
+                        .overlay { Rectangle().stroke(.pixelInk, lineWidth: 2) }
+
+                    Button {
+                        onSave(folderName)
+                        dismiss()
+                    } label: {
+                        Text("CREATE FOLDER")
+                            .retroFont(size: 12, weight: .black, design: .monospaced)
+                            .foregroundStyle(.pixelPaper)
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .background(Color.pixelInk, in: PixelCornerShape(cornerRadius: 5))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(folderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .opacity(folderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1)
+
+                    Spacer()
+                }
+                .padding(18)
+            }
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("CANCEL") { dismiss() }
+                        .retroFont(size: 10, weight: .black, design: .monospaced)
+                }
+            }
+        }
+        .presentationDetents([.height(260)])
+    }
+}
+
+private struct RecordingTagEditorView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    let recording: RecordingItem
+    @ObservedObject var recorder: AudioRecorderViewModel
+    @State private var tags: [String]
+    @State private var newTag = ""
+
+    init(recording: RecordingItem, recorder: AudioRecorderViewModel) {
+        self.recording = recording
+        self.recorder = recorder
+        _tags = State(initialValue: recording.tags)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                AdaptiveAppBackground()
+
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(recording.title)
+                        .retroFont(size: 13, weight: .black, design: .monospaced)
+                        .foregroundStyle(.pixelInk)
+                        .lineLimit(2)
+
+                    if tags.isEmpty {
+                        Text("NO TAGS YET")
+                            .retroFont(size: 10, weight: .bold, design: .monospaced)
+                            .foregroundStyle(.pixelInk.opacity(0.56))
+                    } else {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
+                            ForEach(tags, id: \.self) { tag in
+                                HStack(spacing: 5) {
+                                    Text(tag)
+                                        .retroFont(size: 10, weight: .black, design: .monospaced)
+                                        .lineLimit(1)
+                                    Button {
+                                        tags.removeAll { $0 == tag }
+                                    } label: {
+                                        Image(systemName: "xmark")
+                                            .font(.system(size: 9, weight: .black))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                .foregroundStyle(.pixelInk)
+                                .padding(.horizontal, 8)
+                                .frame(minHeight: 34)
+                                .background(Color.pixelPanel.opacity(0.48), in: PixelCornerShape(cornerRadius: 4))
+                                .overlay { PixelCornerShape(cornerRadius: 4).stroke(.pixelInk.opacity(0.62), lineWidth: 1) }
+                            }
+                        }
+                    }
+
+                    HStack(spacing: 7) {
+                        TextField("#tag", text: $newTag)
+                            .retroFont(size: 12, weight: .bold, design: .monospaced)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .padding(.horizontal, 9)
+                            .frame(height: 42)
+                            .background(Color.pixelPaper)
+                            .overlay { Rectangle().stroke(.pixelInk, lineWidth: 2) }
+
+                        Button {
+                            addTag()
+                        } label: {
+                            Image(systemName: "plus")
+                                .font(.system(size: 16, weight: .black))
+                                .foregroundStyle(.pixelPaper)
+                                .frame(width: 44, height: 42)
+                                .background(Color.pixelInk, in: PixelCornerShape(cornerRadius: 4))
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    Spacer()
+                }
+                .padding(18)
+            }
+            .navigationTitle("TAGS")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("CANCEL") { dismiss() }
+                        .retroFont(size: 10, weight: .black, design: .monospaced)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("SAVE") {
+                        recorder.saveTags(tags, for: recording)
+                        dismiss()
+                    }
+                    .retroFont(size: 10, weight: .black, design: .monospaced)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func addTag() {
+        let cleanTag = newTag.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard cleanTag.isEmpty == false else { return }
+        let normalized = cleanTag.hasPrefix("#") ? cleanTag : "#\(cleanTag)"
+        if tags.contains(normalized) == false {
+            tags.append(normalized)
+        }
+        newTag = ""
+    }
+}
+
+private struct RecordingFolderPickerView: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage("recordingFolders") private var savedFolderStorage = ""
+
+    let recording: RecordingItem
+    @ObservedObject var recorder: AudioRecorderViewModel
+    @State private var selectedFolder: String?
+
+    init(recording: RecordingItem, recorder: AudioRecorderViewModel) {
+        self.recording = recording
+        self.recorder = recorder
+        _selectedFolder = State(initialValue: recording.folderName)
+    }
+
+    private var folders: [String] {
+        let builtIns = ["Ideas", "Journal", "Interviews", "Field notes"]
+        let saved = savedFolderStorage.split(separator: "\n").map(String.init)
+        return Array(Set(builtIns + saved)).sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                AdaptiveAppBackground()
+
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 125), spacing: 9)], spacing: 9) {
+                        folderButton("Unfiled", folder: nil)
+                        ForEach(folders, id: \.self) { folder in
+                            folderButton(folder, folder: folder)
+                        }
+                    }
+                    .padding(18)
+                }
+            }
+            .navigationTitle("MOVE TO FOLDER")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("CANCEL") { dismiss() }
+                        .retroFont(size: 10, weight: .black, design: .monospaced)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("DONE") {
+                        recorder.moveRecording(recording, to: selectedFolder)
+                        dismiss()
+                    }
+                    .retroFont(size: 10, weight: .black, design: .monospaced)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func folderButton(_ title: String, folder: String?) -> some View {
+        Button {
+            selectedFolder = folder
+        } label: {
+            VStack(alignment: .leading, spacing: 7) {
+                Text("▰")
+                    .font(.system(size: 23, weight: .black))
+                Text(title)
+                    .retroFont(size: 10, weight: .black, design: .monospaced)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Image(systemName: selectedFolder == folder ? "checkmark.square.fill" : "square")
+                    .font(.system(size: 13, weight: .black))
+            }
+            .foregroundStyle(.pixelInk)
+            .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
+            .padding(10)
+            .background(selectedFolder == folder ? Color.pixelPanel.opacity(0.72) : Color.pixelPaper.opacity(0.72), in: PixelCornerShape(cornerRadius: 4))
+            .overlay { PixelCornerShape(cornerRadius: 4).stroke(.pixelInk.opacity(0.72), lineWidth: 2) }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct RecordingShareMenu<ShareLabelView: View>: View {
+    @Environment(\.appLanguage) private var appLanguage
+
+    let recording: RecordingItem
+    private let label: () -> ShareLabelView
+
+    init(recording: RecordingItem, @ViewBuilder label: @escaping () -> ShareLabelView) {
+        self.recording = recording
+        self.label = label
+    }
+
+    private var transcriptToShare: String? {
+        guard let transcript = recording.transcript?.trimmingCharacters(in: .whitespacesAndNewlines),
+              transcript.isEmpty == false else {
+            return nil
+        }
+
+        return transcript
+    }
+
+    var body: some View {
+        if let transcriptToShare {
+            Menu {
+                ShareLink(item: transcriptToShare) {
+                    Label(textShareTitle, systemImage: "text.quote")
+                }
+
+                ShareLink(item: recording.url) {
+                    Label(audioShareTitle, systemImage: "waveform")
+                }
+            } label: {
+                label()
+            }
+        } else {
+            ShareLink(item: recording.url) {
+                label()
+            }
+        }
+    }
+
+    private var textShareTitle: String {
+        switch appLanguage.resolvedLanguage {
+        case .system, .simplifiedChinese:
+            return "分享文本"
+        case .traditionalChinese:
+            return "分享文字"
+        case .english:
+            return "Share Text"
+        case .spanish:
+            return "Compartir texto"
+        case .arabic:
+            return "مشاركة النص"
+        case .portuguese:
+            return "Compartilhar texto"
+        case .russian:
+            return "Поделиться текстом"
+        case .japanese:
+            return "テキストを共有"
+        case .german:
+            return "Text teilen"
+        case .french:
+            return "Partager le texte"
+        }
+    }
+
+    private var audioShareTitle: String {
+        switch appLanguage.resolvedLanguage {
+        case .system, .simplifiedChinese:
+            return "分享音频"
+        case .traditionalChinese:
+            return "分享音訊"
+        case .english:
+            return "Share Audio"
+        case .spanish:
+            return "Compartir audio"
+        case .arabic:
+            return "مشاركة الصوت"
+        case .portuguese:
+            return "Compartilhar áudio"
+        case .russian:
+            return "Поделиться аудио"
+        case .japanese:
+            return "音声を共有"
+        case .german:
+            return "Audio teilen"
+        case .french:
+            return "Partager l’audio"
+        }
+    }
+}
+
+private struct RecordingShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
 private struct RecordingTagCloud: View {
@@ -4403,6 +5354,7 @@ private struct InfoTag: View {
     let systemName: String
     let text: String
     var isInteractive = false
+    var fontSize: CGFloat = 11
 
     var body: some View {
         HStack(spacing: 4) {
@@ -4410,7 +5362,7 @@ private struct InfoTag: View {
                 .font(.caption2.weight(.bold))
 
             Text(text)
-                .retroFont(size: 11, weight: .bold)
+                .retroFont(size: fontSize, weight: .bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.72)
         }
@@ -4451,6 +5403,12 @@ private struct SettingsView: View {
                                 AppLanguagePickerView(selectedRawValue: $appLanguageRaw)
 
                                 InterfaceRetroFontPickerView(selectedRawValue: $interfaceFontRaw)
+
+                                AudioProcessingSettingsPickerView(
+                                    noiseReductionMode: $recorder.noiseReductionMode,
+                                    echoCancellationMode: $recorder.echoCancellationMode,
+                                    isEnabled: !recorder.isRecording
+                                )
 
                                 TranscriptionModelPickerView(selectedEngine: $recorder.transcriptionEngine)
                                 AudioRecordingSettingsPickerView(
@@ -4526,6 +5484,94 @@ private struct SettingsView: View {
             Rectangle()
                 .stroke(.pixelInk, lineWidth: 2)
         }
+    }
+}
+
+private struct AudioProcessingSettingsPickerView: View {
+    @Environment(\.appLanguage) private var appLanguage
+
+    @Binding var noiseReductionMode: NoiseReductionMode
+    @Binding var echoCancellationMode: EchoCancellationMode
+    let isEnabled: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            sectionHeader(appLanguage.text(.noiseReduction))
+
+            HStack(spacing: 8) {
+                processingMenu(
+                    label: "NR",
+                    iconName: noiseReductionMode.iconName,
+                    title: noiseReductionMode.title(language: appLanguage)
+                ) {
+                    ForEach(NoiseReductionMode.allCases) { mode in
+                        Button(noiseReductionMenuTitle(for: mode)) {
+                            guard mode.isAvailable else { return }
+                            noiseReductionMode = mode
+                        }
+                        .disabled(!mode.isAvailable)
+                    }
+                }
+
+                processingMenu(
+                    label: "AEC",
+                    iconName: echoCancellationMode.iconName,
+                    title: echoCancellationMode.title(language: appLanguage)
+                ) {
+                    ForEach(EchoCancellationMode.allCases) { mode in
+                        Button(echoCancellationMenuTitle(for: mode)) {
+                            guard mode.isAvailable else { return }
+                            echoCancellationMode = mode
+                        }
+                        .disabled(!mode.isAvailable)
+                    }
+                }
+            }
+            .disabled(!isEnabled)
+            .opacity(isEnabled ? 1 : 0.52)
+        }
+    }
+
+    private func processingMenu<Content: View>(
+        label: String,
+        iconName: String,
+        title: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        PixelDropdownPanel(label: label) {
+            Menu(content: content) {
+                HStack(spacing: 4) {
+                    Image(systemName: iconName)
+                        .font(.system(size: 9, weight: .black))
+                        .frame(width: 10)
+
+                    Text(title)
+                        .retroFont(size: 9, weight: .black, design: .monospaced)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+
+                    Spacer(minLength: 2)
+
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 7, weight: .black))
+                }
+                .foregroundStyle(.pixelInk)
+                .padding(.horizontal, 3)
+                .frame(height: 19)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func noiseReductionMenuTitle(for mode: NoiseReductionMode) -> String {
+        let prefix = mode == noiseReductionMode ? "✓ " : ""
+        let suffix = mode.isAvailable ? mode.subtitle(language: appLanguage) : appLanguage.text(.requiresRuntime)
+        return "\(prefix)\(mode.title(language: appLanguage)) · \(suffix)"
+    }
+
+    private func echoCancellationMenuTitle(for mode: EchoCancellationMode) -> String {
+        let prefix = mode == echoCancellationMode ? "✓ " : ""
+        return "\(prefix)\(mode.title(language: appLanguage)) · \(mode.subtitle(language: appLanguage))"
     }
 }
 

@@ -69,3 +69,17 @@ Jura
 - Source: https://github.com/ossobuffo/jura
 - License: SIL Open Font License 1.1
 - Copyright: Copyright 2016 The Jura Project Authors.
+Bitcount Single
+- File: BitcountSingle.ttf
+- Source: Google Fonts
+- License: SIL Open Font License 1.1
+
+Doto
+- File: Doto.ttf
+- Source: Google Fonts
+- License: SIL Open Font License 1.1
+
+Sixtyfour
+- File: Sixtyfour.ttf
+- Source: Google Fonts
+- License: SIL Open Font License 1.1
